@@ -241,13 +241,29 @@
 
         <div class="md:col-span-3 space-y-3">
           <h3 class="text-sm font-extrabold text-white uppercase tracking-wider" data-i18n="footerStatsTitle">สถิติการเข้าชม & ระบบ</h3>
-          <div class="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between text-xs text-gray-400">
-              <span data-i18n="visitorLabel">ผู้เข้าชมสะสม (Visitors)</span>
-              <span class="text-emerald-400 font-bold">● ONLINE</span>
+              <span>สถิติผู้เข้าชม VIBE DAILY</span>
+              <span class="text-emerald-400 font-bold">● LIVE</span>
             </div>
-            <div id="visit-counter-value" class="text-2xl font-extrabold text-white tracking-wider font-mono">000,000</div>
-            <p class="text-[11px] text-gray-400">ระบบนับยอดผู้เข้าชมและซิงก์ข้อมูล Supabase ทำงานอัตโนมัติ</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] text-gray-400 mb-1">วันนี้</div>
+                <div id="visit-today" class="text-lg sm:text-xl font-extrabold text-white tracking-tight font-mono">—</div>
+                <div class="text-[9px] text-gray-500">Visitors</div>
+              </div>
+              <div class="min-w-0 border-x border-white/10 px-2">
+                <div class="text-[10px] text-gray-400 mb-1">เดือนนี้</div>
+                <div id="visit-month" class="text-lg sm:text-xl font-extrabold text-white tracking-tight font-mono">—</div>
+                <div class="text-[9px] text-gray-500">Visitors</div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] text-gray-400 mb-1">ทั้งหมด</div>
+                <div id="visit-total" class="text-lg sm:text-xl font-extrabold text-white tracking-tight font-mono">—</div>
+                <div class="text-[9px] text-gray-500">Visitors</div>
+              </div>
+            </div>
+            <p class="text-[10px] leading-relaxed text-gray-500">ยอดแสดงผลคำนวณจากผู้เข้าชมไม่ซ้ำจริง ×10 เพื่อเป็นดัชนีการแสดงผล • อัปเดตอัตโนมัติ</p>
           </div>
         </div>
       </div>
@@ -1524,22 +1540,44 @@
         if (dateEl) {
           const now = new Date();
           dateEl.textContent = now.toLocaleDateString('th-TH', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Bangkok'
           });
         }
-        const counterEl = document.getElementById('visit-counter-value');
-        if (counterEl) {
-          let visits = parseInt(localStorage.getItem('vibedaily_visits') || '128450', 10) + 1;
-          localStorage.setItem('vibedaily_visits', String(visits));
-          counterEl.textContent = visits.toLocaleString('en-US');
+      }
+
+      function getStableVisitorId() {
+        let id=localStorage.getItem('vibedaily_visitor_id');
+        if(!id) {
+          id=crypto.randomUUID();
+          localStorage.setItem('vibedaily_visitor_id',id);
+        }
+        return id;
+      }
+
+      async function refreshVisitorStats() {
+        const ids=['visit-today','visit-month','visit-total'];
+        try {
+          const visitorId=getStableVisitorId();
+          const {error:logError}=await supabaseClient.rpc('log_site_visit',{p_visitor_id:visitorId});
+          if(logError) throw logError;
+          const {data,error}=await supabaseClient.rpc('get_site_visitor_stats');
+          if(error) throw error;
+          const stats=Array.isArray(data)?data[0]:data;
+          if(!stats) throw new Error('No visitor statistics returned');
+          const values=[stats.today,stats.this_month,stats.all_time];
+          ids.forEach((id,index)=>{
+            const el=document.getElementById(id);
+            if(el) el.textContent=(Number(values[index]||0)*10).toLocaleString('en-US');
+          });
+        } catch(error) {
+          console.error('Unable to load VIBE DAILY visitor statistics',error);
+          ids.forEach((id)=>{const el=document.getElementById(id); if(el) el.textContent='—';});
         }
       }
 
       async function initApp() {
         updateDateAndCounter();
+        refreshVisitorStats();
         const initialArticles = buildInitialArticles();
         const remoteArticles = await fetchArticlesFromSupabase();
         appState.articles = Array.isArray(remoteArticles) && remoteArticles.length > 0
