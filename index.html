@@ -460,6 +460,12 @@
               <button type="button" onclick="closeCmsModal()" class="px-4 py-2 text-sm font-bold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200">ยกเลิก</button>
               <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-brand-red rounded-xl hover:bg-brand-redDark shadow">เพิ่มวิดีโอลงหน้าเว็บ</button>
             </div>
+            <div class="pt-4 border-t border-gray-200">
+              <h4 class="text-sm font-extrabold text-brand-navy mb-2">วิดีโอที่เผยแพร่แล้ว</h4>
+              <div id="cms-video-manage-list" class="max-h-64 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl">
+                <p class="p-3 text-xs text-gray-500 text-center">กำลังโหลดรายการวิดีโอ...</p>
+              </div>
+            </div>
           </form>
 
           <form id="cms-form-banner" onsubmit="handleBannerSettingsSubmit(event)" class="hidden space-y-4">
@@ -565,7 +571,7 @@
           .select('*, categories(slug)').eq('status','published')
           .order('published_at',{ascending:false,nullsFirst:false})
           .order('created_at',{ascending:false});
-        if (error) { console.error('โหลดข่าวจากฐานข้อมูลไม่สำเร็จ',error); return []; }
+        if (error) throw new Error('โหลดข่าวจากฐานข้อมูลไม่สำเร็จ: '+error.message);
         return (data || []).map((r) => ({
           id:String(r.id), isPersisted:true, categoryId:r.categories?.slug || 'general',
           titleTh:r.title_th || '', titleEn:r.title_en || r.title_th || '',
@@ -575,6 +581,33 @@
           time:r.published_at ? new Date(r.published_at).toLocaleString('th-TH') : 'เผยแพร่แล้ว',
           author:'กองบรรณาธิการ VIBE DAILY'
         }));
+      }
+
+      async function fetchVideosFromSupabase() {
+        const { data, error } = await supabaseClient.from('site_videos')
+          .select('id,youtube_id,title_th,title_en,created_at')
+          .eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+        if (error) throw new Error('โหลดวิดีโอจากฐานข้อมูลไม่สำเร็จ: '+error.message);
+        return (data || []).map((v)=>({
+          id:String(v.id), isPersisted:true, youtubeId:v.youtube_id,
+          titleTh:v.title_th, titleEn:v.title_en || v.title_th,
+          views:'VIBE DAILY TV'
+        }));
+      }
+
+      async function saveVideoToSupabase(video) {
+        if (!cmsSession?.user?.id) throw new Error('กรุณาเข้าสู่ระบบ CMS ก่อนเพิ่มวิดีโอ');
+        const {data,error}=await supabaseClient.from('site_videos').insert({
+          youtube_id:video.youtubeId, title_th:video.titleTh, title_en:video.titleEn,
+          created_by:cmsSession.user.id, sort_order:0
+        }).select('id,youtube_id,title_th,title_en').single();
+        if(error) throw error;
+        return {...video,id:String(data.id),isPersisted:true};
+      }
+
+      async function deleteVideoFromSupabase(id) {
+        const {error}=await supabaseClient.from('site_videos').delete().eq('id',id);
+        if(error) throw error;
       }
 
       async function resolveCategoryUuid(categoryId) {
@@ -1356,6 +1389,7 @@
           }
         });
         if (tab === 'manage') renderCmsArticleManagerList();
+        if (tab === 'youtube') renderCmsVideoManagerList();
       }
 
       function renderCmsArticleManagerList() {
@@ -1464,24 +1498,56 @@
         } catch(error) { console.error('Article publish failed',error); alert('เผยแพร่ข่าวไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ผู้ดูแลและการเชื่อมต่อฐานข้อมูล'); }
       }
 
-      function handleAddVideoSubmit(e) {
+      async function handleAddVideoSubmit(e) {
         e.preventDefault();
-        const title = document.getElementById('cms-yt-title').value.trim();
-        const rawUrl = document.getElementById('cms-yt-url').value.trim();
-        let ytId = rawUrl;
-        const match = rawUrl.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
-        if (match && match[1]) ytId = match[1];
-        if (!title || !ytId) return;
-        appState.videos.unshift({
-          id: 'vid-' + Date.now(),
-          youtubeId: ytId,
-          titleTh: title,
-          titleEn: title,
-          views: 'ใหม่ล่าสุด • VIBE DAILY TV'
-        });
-        e.target.reset();
-        renderYoutubeSection();
-        closeCmsModal();
+        const title=document.getElementById('cms-yt-title').value.trim();
+        const rawUrl=document.getElementById('cms-yt-url').value.trim();
+        let ytId='';
+        try {
+          const url=new URL(rawUrl.includes('://')?rawUrl:'https://www.youtube.com/watch?v='+rawUrl);
+          if(url.hostname==='youtu.be') ytId=url.pathname.split('/').filter(Boolean)[0] || '';
+          else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(url.hostname)) {
+            ytId=url.searchParams.get('v') || (url.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)||[])[1] || '';
+          } else if(/^[A-Za-z0-9_-]{11}$/.test(rawUrl)) ytId=rawUrl;
+        } catch(_) { if(/^[A-Za-z0-9_-]{11}$/.test(rawUrl)) ytId=rawUrl; }
+        if(!title || !/^[A-Za-z0-9_-]{11}$/.test(ytId)) {
+          alert('กรุณากรอกหัวข้อและลิงก์ YouTube ที่ถูกต้อง'); return;
+        }
+        const submit=e.submitter;
+        if(submit) { submit.disabled=true; submit.textContent='กำลังบันทึก...'; }
+        try {
+          const saved=await saveVideoToSupabase({youtubeId:ytId,titleTh:title,titleEn:title,views:'VIBE DAILY TV'});
+          appState.videos=[saved,...appState.videos.filter(v=>v.youtubeId!==ytId)];
+          e.target.reset(); renderYoutubeSection(); renderCmsVideoManagerList();
+          alert('บันทึกวิดีโอ YouTube เรียบร้อยแล้ว');
+        } catch(error) {
+          console.error('YouTube video save failed',error);
+          alert('บันทึกวิดีโอไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบการเข้าสู่ระบบและสิทธิ์ฐานข้อมูล'));
+        } finally {
+          if(submit) { submit.disabled=false; submit.textContent='เพิ่มวิดีโอลงหน้าเว็บ'; }
+        }
+      }
+
+      function renderCmsVideoManagerList() {
+        const el=document.getElementById('cms-video-manage-list');
+        if(!el) return;
+        const saved=appState.videos.filter(v=>v.isPersisted);
+        if(!saved.length) { el.innerHTML='<p class="p-3 text-xs text-gray-500 text-center">ยังไม่มีวิดีโอที่บันทึกในฐานข้อมูล</p>'; return; }
+        el.innerHTML=saved.map(v=>`
+          <div class="p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0"><p class="text-xs font-bold text-brand-navy truncate">${v.titleTh}</p><p class="text-[11px] text-gray-400 truncate">${v.youtubeId}</p></div>
+            <button type="button" onclick="deleteVideoById('${v.id}')" class="shrink-0 px-2.5 py-1.5 text-xs font-bold bg-red-100 text-brand-red rounded-lg">ลบ</button>
+          </div>`).join('');
+      }
+
+      async function deleteVideoById(id) {
+        const video=appState.videos.find(v=>v.id===id);
+        if(!video || !video.isPersisted || !confirm('ยืนยันลบวิดีโอนี้ออกจากหน้าเว็บ?')) return;
+        try {
+          await deleteVideoFromSupabase(id);
+          appState.videos=appState.videos.filter(v=>v.id!==id);
+          renderYoutubeSection(); renderCmsVideoManagerList();
+        } catch(error) { console.error('Video delete failed',error); alert('ลบวิดีโอไม่สำเร็จ: '+(error.message||'')); }
       }
 
       function handleBannerSettingsSubmit(e) {
@@ -1579,10 +1645,14 @@
         updateDateAndCounter();
         refreshVisitorStats();
         const initialArticles = buildInitialArticles();
-        const remoteArticles = await fetchArticlesFromSupabase();
-        appState.articles = Array.isArray(remoteArticles) && remoteArticles.length > 0
+        const [remoteArticles,remoteVideos] = await Promise.all([
+          fetchArticlesFromSupabase().catch(error=>{console.error(error);return null;}),
+          fetchVideosFromSupabase().catch(error=>{console.error(error);return null;})
+        ]);
+        appState.articles = Array.isArray(remoteArticles)
           ? [...remoteArticles, ...initialArticles]
           : initialArticles;
+        if(Array.isArray(remoteVideos)) appState.videos=[...remoteVideos,...INITIAL_VIDEOS];
 
         renderSocialIcons('header-social-links', 'w-3.5 h-3.5');
         renderSocialIcons('footer-social-links', 'w-4 h-4');
