@@ -943,17 +943,38 @@
       async function handleCmsLogin(event) {
         event.preventDefault();
         const message=document.getElementById('cms-login-message');
+        const email=document.getElementById('cms-login-email').value.trim().toLowerCase();
+        const password=document.getElementById('cms-login-password').value;
+        message.className='text-xs text-gray-600';
         message.textContent='กำลังตรวจสอบบัญชี...';
-        const {data,error}=await supabaseClient.auth.signInWithPassword({
-          email:document.getElementById('cms-login-email').value.trim(),
-          password:document.getElementById('cms-login-password').value
-        });
-        if(error || !await verifyCmsSession(data?.session)) {
+        let data,error;
+        try {
+          ({data,error}=await supabaseClient.auth.signInWithPassword({email,password}));
+        } catch(authError) {
+          console.error('CMS authentication request failed',authError);
+          message.className='text-xs text-red-600';
+          message.textContent='เชื่อมต่อระบบเข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่';
+          return;
+        }
+        if(error) {
+          console.error('CMS authentication failed',error);
+          message.className='text-xs text-red-600';
+          const authMessage=String(error.message || '').toLowerCase();
+          message.textContent=authMessage.includes('invalid login credentials')
+            ? 'อีเมลหรือรหัสผ่านไม่ตรงกับบัญชีผู้ดูแล กรุณาตรวจสอบอีเมลที่ใช้สมัครด้วย (รหัสผ่านจะไม่ถูกตัดช่องว่างอัตโนมัติ)'
+            : 'ระบบยืนยันตัวตนไม่สำเร็จ: '+(error.message || 'กรุณาลองใหม่หรือตั้งรหัสผ่านใหม่');
+          return;
+        }
+        if(!await verifyCmsSession(data?.session)) {
           await supabaseClient.auth.signOut(); cmsSession=null;
-          message.textContent='เข้าสู่ระบบไม่สำเร็จ หรือบัญชีนี้ไม่มีสิทธิ์ผู้ดูแลข่าว'; return;
+          message.className='text-xs text-red-600';
+          message.textContent='รหัสผ่านถูกต้อง แต่บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลข่าว หรือระบบอ่านสิทธิ์โปรไฟล์ไม่สำเร็จ กรุณาติดต่อผู้ดูแลระบบ';
+          return;
         }
         document.getElementById('cms-login-password').value='';
-        message.textContent=''; showCmsWorkspace();
+        message.className='text-xs text-green-700';
+        message.textContent='';
+        showCmsWorkspace();
       }
       async function handleCmsLogout() {
         await supabaseClient.auth.signOut(); cmsSession=null; showCmsLogin();
@@ -1419,6 +1440,18 @@
         `).join('');
       }
 
+      function toggleCategoryArchive(categoryId,button) {
+        const archive=document.getElementById('desk-archive-'+categoryId);
+        if(!archive || !button) return;
+        const expanded=button.getAttribute('aria-expanded')==='true';
+        archive.classList.toggle('hidden',expanded);
+        archive.classList.toggle('flex',!expanded);
+        button.setAttribute('aria-expanded',String(!expanded));
+        button.textContent=appState.lang==='th'
+          ? (expanded ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archive.children.length+' ข่าว)' : 'ซ่อนข่าวก่อนหน้า')
+          : (expanded ? 'Read all previous stories ('+archive.children.length+')' : 'Hide previous stories');
+      }
+
       function renderAllCategoryDesks() {
         const container = document.getElementById('category-desks-container');
         if (!container) return;
@@ -1449,10 +1482,10 @@
         const renderDesk = (desk) => {
           const articles = appState.articles
             .filter(a => a.categoryId === desk.id || desk.source.includes(a.categoryId))
-            .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0))
-            .slice(0,6);
+            .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0));
           const featured = articles[0];
-          const secondary = articles.slice(1);
+          const secondary = articles.slice(1,4);
+          const archived = articles.slice(4);
           const featuredCard = featured ? `
             <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition lg:col-span-3">
               <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
@@ -1465,7 +1498,7 @@
                 <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400"><span>${featured.author}</span><span>${featured.time}</span></div>
               </div>
             </article>` : '';
-          const secondaryCards = secondary.map((art,index)=>`
+          const renderPreviousCard = (art,index)=>`
             <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-lg overflow-hidden border border-stone-200 hover:shadow-sm transition flex gap-3 p-2">
               <div class="w-24 sm:w-28 h-20 sm:h-24 shrink-0 overflow-hidden rounded bg-stone-100">
                 <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
@@ -1475,7 +1508,16 @@
                 <h4 class="text-xs sm:text-sm font-bold text-stone-900 line-clamp-2 group-hover:text-red-700 leading-snug">${getArticleTitle(art)}</h4>
                 <span class="text-[10px] text-stone-400">${art.time}</span>
               </div>
-            </article>`).join('');
+            </article>`;
+          const secondaryCards = secondary.map(renderPreviousCard).join('');
+          const archiveCards = archived.map((art,index)=>renderPreviousCard(art,index+4)).join('');
+          const archiveSection = archived.length ? `
+            <div class="space-y-2">
+              <div id="desk-archive-${desk.id}" class="hidden flex-col gap-2">${archiveCards}</div>
+              <button type="button" onclick="toggleCategoryArchive('${desk.id}',this)" aria-expanded="false" class="w-full rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-2 text-xs font-bold text-brand-red transition">
+                ${appState.lang==='th' ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archived.length+' ข่าว)' : 'Read all previous stories ('+archived.length+')'}
+              </button>
+            </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
           return `
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0">
@@ -1483,7 +1525,7 @@
                 <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
                 <button onclick="selectCategoryFilter('${desk.id}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
               </div>
-              <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">${articles.length ? featuredCard + (secondaryCards ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}</div>` : '') : empty}</div>
+              <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">${articles.length ? featuredCard + (secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : '') : empty}</div>
             </section>`;
         };
         container.innerHTML = groups.map(group=>`
