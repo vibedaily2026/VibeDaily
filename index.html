@@ -131,10 +131,10 @@
         <div class="flex items-center gap-3">
           <span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span data-i18n="liveEdition">LIVE EDITION</span>
+            <span data-i18n="liveEdition">ฉบับออนไลน์อัปเดตสด</span>
           </span>
           <span class="text-gray-500">|</span>
-          <span id="current-date-display" class="text-gray-300">กำลังโหลดวันที่...</span>
+          <span id="current-date-display" class="text-gray-300">กำลังโหลดวันที่...</span><span class="text-gray-500">|</span><span class="text-gray-300">กรุงเทพฯ • ฉบับออนไลน์อัปเดตสด</span>
         </div>
         <div class="flex items-center gap-3 sm:gap-4">
           <div id="header-social-links" class="hidden md:flex items-center gap-2.5"></div>
@@ -172,7 +172,7 @@
               <span class="font-editorial text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-navy">VIBE <span class="text-brand-red">DAILY</span></span>
               <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-200">NEWSROOM</span>
             </div>
-            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide mt-0.5" data-i18n="tagline">ก้าวทันทุกกระแสโลก • เจาะลึกทุกมิติข่าว</p>
+            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide mt-0.5" data-i18n="tagline">เจาะลึกข่าวเศรษฐกิจ การเมือง เทคโนโลยี-AI ธุรกิจ และไลฟ์สไตล์ร่วมสมัย</p>
           </div>
         </a>
 
@@ -233,6 +233,11 @@
         </aside>
       </section>
 
+      <div class="rounded-xl border border-stone-200 bg-white px-4 py-5 text-center space-y-1">
+        <div class="text-[10px] font-bold tracking-[.2em] text-stone-400">AD SPACE</div>
+        <div class="font-bold text-stone-700">พื้นที่โฆษณาผู้สนับสนุนหลัก (Header Banner 728×90)</div>
+        <p class="text-xs text-stone-500">เข้าถึงผู้อ่านกลุ่มผู้บริหาร นักลงทุน และคนรุ่นใหม่ • คลิกเพื่อดูรายละเอียดลงโฆษณา</p>
+      </div>
       <div id="midpage-banner-container" class="w-full">
         <a id="midpage-banner-link" href="#special-reports" class="block relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-navy via-brand-slate to-brand-red p-5 sm:p-6 text-white shadow-md hover:shadow-lg transition group">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -259,6 +264,11 @@
       </section>
 
       <div id="category-desks-container" class="space-y-10"></div>
+      <div class="rounded-xl border border-stone-200 bg-white px-4 py-5 text-center space-y-1">
+        <div class="text-[10px] font-bold tracking-[.2em] text-stone-400">ADS</div>
+        <div class="font-bold text-stone-700">พื้นที่โฆษณาแนะนำ • 970×120 px</div>
+        <p class="text-xs text-stone-500">เปิดรับสปอนเซอร์และแบนเนอร์ประชาสัมพันธ์องค์กร — รองรับทั้งภาพนิ่งและลิงก์แคมเปญ</p>
+      </div>
 
       <section id="youtube-section" class="bg-brand-navy text-white rounded-2xl p-5 sm:p-7 shadow-lg space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
@@ -278,7 +288,13 @@
             <span>↗</span>
           </a>
         </div>
-        <div id="youtube-videos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-3">
+            <div id="vibe-tv-player" class="aspect-video bg-black rounded-xl overflow-hidden border border-white/10"><iframe id="vibe-tv-main-frame" class="w-full h-full" src="" title="VIBE DAILY TV" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+            <div class="space-y-1"><h3 id="vibe-tv-main-title" class="text-base sm:text-lg font-bold text-white">VIBE DAILY TV</h3><p class="text-xs text-gray-400">VIBE DAILY Official Channel • วิดีโอจาก YouTube</p></div>
+          </div>
+          <aside class="lg:col-span-4 space-y-3"><div class="flex items-center justify-between border-b border-white/15 pb-2"><h3 class="font-bold text-white">เพลย์ลิสต์วิดีโอแนะนำ</h3><span class="text-[10px] text-gray-400">VIDEO PLAYLIST</span></div><div id="youtube-videos-grid" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div></aside>
+        </div>
       </section>
     </main>
 
@@ -639,8 +655,7 @@
       }
 
       function mapCategoryToDbSlug(categoryId) {
-        const aliases = { tech: 'technology', world: 'general', crime: 'general', auto: 'general', special: 'general' };
-        return aliases[categoryId] || categoryId || 'general';
+        return categoryId || 'general';
       }
 
       async function fetchArticlesFromSupabase() {
@@ -654,8 +669,8 @@
           titleTh:r.title_th || '', titleEn:r.title_en || r.title_th || '',
           summaryTh:r.excerpt_th || '', summaryEn:r.excerpt_en || r.excerpt_th || '',
           contentTh:r.content_th || '', contentEn:r.content_en || r.content_th || '',
-          image:r.cover_image_url || FALLBACK_IMAGE,
-          time:r.published_at ? new Date(r.published_at).toLocaleString('th-TH') : 'เผยแพร่แล้ว',
+          image:r.cover_image_url || FALLBACK_IMAGE, publishedAt:r.published_at,
+          time:r.published_at ? new Date(r.published_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}) : 'เผยแพร่แล้ว',
           author:'กองบรรณาธิการ VIBE DAILY'
         }));
       }
@@ -991,16 +1006,22 @@
       }
 
       const CATEGORIES = [
-        { id: 'economy', th: 'เศรษฐกิจ', en: 'Economy', color: 'bg-emerald-600' },
-        { id: 'politics', th: 'การเมือง', en: 'Politics', color: 'bg-blue-700' },
-        { id: 'world', th: 'ต่างประเทศ', en: 'World', color: 'bg-indigo-600' },
-        { id: 'crime', th: 'อาชญากรรม', en: 'Crime', color: 'bg-red-700' },
-        { id: 'sports', th: 'กีฬา', en: 'Sports', color: 'bg-orange-600' },
-        { id: 'entertainment', th: 'บันเทิง', en: 'Entertainment', color: 'bg-pink-600' },
-        { id: 'tech', th: 'เทคโนโลยี', en: 'Technology', color: 'bg-cyan-600' },
-        { id: 'auto', th: 'ยานยนต์', en: 'Automotive', color: 'bg-slate-700' },
-        { id: 'lifestyle', th: 'ไลฟ์สไตล์', en: 'Lifestyle', color: 'bg-amber-600' },
-        { id: 'special', th: 'รายงานพิเศษ', en: 'Special Report', color: 'bg-brand-red' }
+        { id:'politics', th:'การเมือง', en:'Politics', color:'bg-blue-700' },
+        { id:'economy-finance', th:'เศรษฐกิจ-การเงิน', en:'Economy & Finance', color:'bg-emerald-700' },
+        { id:'world', th:'ต่างประเทศ', en:'World', color:'bg-indigo-600' },
+        { id:'technology-ai', th:'เทคโนโลยี-AI', en:'Technology & AI', color:'bg-cyan-700' },
+        { id:'energy-transport', th:'พลังงาน-ขนส่ง', en:'Energy & Transport', color:'bg-slate-700' },
+        { id:'society-quality', th:'สังคม-คุณภาพชีวิต', en:'Society & Quality of Life', color:'bg-teal-700' },
+        { id:'education', th:'การศึกษา', en:'Education', color:'bg-violet-700' },
+        { id:'business', th:'ข่าวธุรกิจ', en:'Business', color:'bg-stone-800' },
+        { id:'smart-smes', th:'ผู้ประกอบการ / Smart SMEs', en:'Smart SMEs', color:'bg-amber-700' },
+        { id:'public-relations', th:'ประชาสัมพันธ์', en:'Public Relations', color:'bg-rose-700' },
+        { id:'agriculture', th:'เกษตรยุคใหม่', en:'Smart Agriculture', color:'bg-green-700' },
+        { id:'work', th:'การทำงาน', en:'Work', color:'bg-sky-700' },
+        { id:'life-tips', th:'เคล็ดลับชีวิต', en:'Life Tips', color:'bg-orange-700' },
+        { id:'entertainment', th:'บันเทิง', en:'Entertainment', color:'bg-pink-700' },
+        { id:'travel', th:'ท่องเที่ยว', en:'Travel', color:'bg-blue-600' },
+        { id:'sports', th:'กีฬา', en:'Sports', color:'bg-red-700' }
       ];
 
       const SOCIAL_CHANNELS = [
@@ -1124,22 +1145,42 @@
       ];
 
       function buildInitialArticles() {
+        const previewHost = location.hostname !== 'vibedaily.vercel.app' && !location.hostname.endsWith('vibedaily.com');
+        if (!previewHost) return [];
+        const samples = {
+          politics:['เวทีนโยบายสาธารณะจำลอง เสนอแนวทางยกระดับบริการภาครัฐ','แนวคิดงบประมาณท้องถิ่นกับการพัฒนาเมืองน่าอยู่','ข้อเสนอระบบข้อมูลเปิดเพื่อเพิ่มความโปร่งใสภาครัฐ','เวทีรับฟังเสียงประชาชนต่อโครงการพัฒนาเมือง','แนวทางบริการดิจิทัลภาครัฐที่ประชาชนเข้าถึงง่าย','สรุปประเด็นทดสอบด้านการบริหารประเทศประจำสัปดาห์'],
+          'economy-finance':['วิเคราะห์โจทย์เศรษฐกิจไทยกับกำลังซื้อในประเทศ','ตลาดทุนจำลองกับบทเรียนการกระจายความเสี่ยง','ธุรกิจไทยเตรียมรับความผันผวนของต้นทุนและค่าเงิน','แนวโน้มการเงินดิจิทัลกับพฤติกรรมผู้บริโภค','จับตาการลงทุนโครงสร้างพื้นฐานและโอกาสธุรกิจ','สรุปภาพรวมเศรษฐกิจจำลองประจำสัปดาห์'],
+          world:['ความร่วมมือภูมิภาคกับโจทย์ห่วงโซ่อุปทานโลก','เมืองนานาชาติทดลองแนวทางรับมือสภาพภูมิอากาศ','เวทีความร่วมมือข้ามพรมแดนกับเศรษฐกิจดิจิทัล','ทิศทางการค้าโลกกับโอกาสของผู้ส่งออกไทย','นวัตกรรมเมืองอัจฉริยะจากต่างประเทศที่น่าศึกษา','สรุปประเด็นต่างประเทศสำหรับผู้อ่านไทย'],
+          'technology-ai':['องค์กรไทยทดลองใช้ AI เพิ่มประสิทธิภาพงานบริการ','เปิดมุมมองความปลอดภัยไซเบอร์สำหรับธุรกิจยุคใหม่','เทคโนโลยีคลาวด์กับการเปลี่ยนผ่านองค์กรขนาดกลาง','ห้องทดลองนวัตกรรมดิจิทัลกับอนาคตอุตสาหกรรม','แนวทางใช้ AI อย่างรับผิดชอบในสถานศึกษาและองค์กร','รวมเทรนด์เทคโนโลยีที่ควรติดตามประจำสัปดาห์'],
+          'energy-transport':['ต้นแบบสถานีชาร์จ EV เชื่อมต่อระบบขนส่งชุมชน','แนวคิดโครงข่ายไฟฟ้าอัจฉริยะรองรับพลังงานหมุนเวียน','เมืองทดลองระบบรถโดยสารพลังงานสะอาด','นวัตกรรมแบตเตอรี่กับโจทย์การจัดเก็บพลังงาน','ออกแบบการเดินทางเชื่อมต่อขนส่งสาธารณะอย่างไร้รอยต่อ','สรุปเทรนด์พลังงานและคมนาคมแห่งอนาคต'],
+          'society-quality':['ชุมชนต้นแบบสร้างพื้นที่สาธารณะเพื่อทุกวัย','แนวทางเมืองเดินได้กับคุณภาพชีวิตคนเมือง','อาสาสมัครดิจิทัลช่วยเชื่อมบริการชุมชน','การออกแบบพื้นที่สีเขียวเพื่อสุขภาวะที่ดี','รู้เท่าทันข้อมูลสุขภาพออนไลน์ก่อนแชร์ต่อ','ประเด็นสังคมที่ควรชวนกันติดตามประจำสัปดาห์'],
+          education:['ห้องเรียนทดลองเชื่อมทักษะอาชีพกับสถานประกอบการ','แนวทางเรียนรู้ตลอดชีวิตสำหรับคนทำงานยุคใหม่','โรงเรียนต้นแบบใช้โครงงานพัฒนาทักษะคิดวิเคราะห์','AI ในห้องเรียน: โอกาสและข้อควรระวังสำหรับครู','ทักษะดิจิทัลที่ผู้เรียนควรมีในทศวรรษหน้า','สรุปแนวคิดการศึกษาและนวัตกรรมการเรียนรู้'],
+          business:['ธุรกิจไทยทดลองโมเดลบริการใหม่ตอบโจทย์ผู้บริโภค','องค์กรปรับซัพพลายเชนด้วยข้อมูลและระบบอัตโนมัติ','แบรนด์ท้องถิ่นต่อยอดสินค้าไทยสู่ตลาดออนไลน์','แนวทางบริหารต้นทุนสำหรับธุรกิจที่กำลังเติบโต','ธุรกิจบริการออกแบบประสบการณ์ลูกค้าแบบไร้รอยต่อ','สรุปกรณีศึกษาธุรกิจสำหรับผู้บริหาร'],
+          'smart-smes':['SMEs ทดลองใช้เครื่องมือดิจิทัลบริหารร้านค้า','ผู้ประกอบการชุมชนสร้างแบรนด์ด้วยเรื่องเล่าท้องถิ่น','ธุรกิจขนาดเล็กวางแผนขายออนไลน์อย่างเป็นระบบ','แนวคิดบัญชีต้นทุนง่าย ๆ ช่วยเจ้าของกิจการตัดสินใจ','ผู้ประกอบการไทยทดลองขยายตลาดผ่านแพลตฟอร์ม','คู่มือแนวคิดพัฒนาธุรกิจเล็กให้พร้อมเติบโต'],
+          'public-relations':['เปิดพื้นที่กิจกรรมชุมชนสร้างเครือข่ายผู้ประกอบการ','เชิญร่วมเวทีแลกเปลี่ยนนวัตกรรมเพื่อสังคม','องค์กรต้นแบบจัดกิจกรรมอาสาพัฒนาทักษะเยาวชน','ประชาสัมพันธ์โครงการอบรมทักษะดิจิทัลสำหรับประชาชน','เปิดรับผลงานกิจกรรมสร้างสรรค์จากเครือข่ายท้องถิ่น','รวมกำหนดการกิจกรรมและข่าวประชาสัมพันธ์จำลอง'],
+          agriculture:['Smart Farming ใช้เซนเซอร์ช่วยวางแผนให้น้ำพืช','เกษตรอินทรีย์ต้นแบบเพิ่มมูลค่าผลผลิตชุมชน','โรงเรือนอัจฉริยะทดลองจัดการอุณหภูมิและความชื้น','แปรรูปผลผลิตท้องถิ่นสร้างโอกาสสินค้าเกษตรพรีเมียม','แพลตฟอร์มข้อมูลช่วยเกษตรกรติดตามราคาพืชผล','สรุปนวัตกรรมเกษตรไทยที่น่าจับตา'],
+          work:['องค์กรทดลองรูปแบบทำงานยืดหยุ่นเพิ่มสมดุลชีวิต','ทักษะสื่อสารที่ช่วยให้ทีมทำงานร่วมกันได้ดี','แนวทางจัดการเวลาและประชุมให้มีประสิทธิภาพ','คนทำงานยุคใหม่เรียนรู้ทักษะใหม่ควบคู่ประสบการณ์','ออกแบบพื้นที่ทำงานที่ส่งเสริมสมาธิและความคิดสร้างสรรค์','สรุปแนวโน้มโลกการทำงานประจำสัปดาห์'],
+          'life-tips':['จัดบ้านอย่างไรให้พื้นที่เล็กใช้งานได้คุ้มค่า','วางแผนการเงินส่วนบุคคลด้วยเป้าหมายที่ทำได้จริง','เทคนิคพักสายตาและจัดสมดุลเวลาหน้าจอ','เลือกกิจกรรมวันหยุดเติมพลังให้ชีวิตประจำวัน','แนวทางสร้างนิสัยอ่านหนังสือวันละเล็กน้อย','รวมเคล็ดลับชีวิตเรียบง่ายที่นำไปปรับใช้ได้'],
+          entertainment:['เบื้องหลังงานสร้างสรรค์กับพลังของทีมโปรดักชัน','ศิลปินรุ่นใหม่ทดลองผสมผสานดนตรีหลายวัฒนธรรม','ซีรีส์และคอนเทนต์ออนไลน์กับพฤติกรรมผู้ชมยุคใหม่','เทศกาลศิลปะจำลองเปิดพื้นที่ให้คนรุ่นใหม่','แฟชั่นและวัฒนธรรมป๊อปสะท้อนตัวตนคนเมือง','สรุปสีสันวัฒนธรรมบันเทิงประจำสัปดาห์'],
+          travel:['ชวนเที่ยวเมืองรองผ่านเส้นทางวัฒนธรรมชุมชน','ออกแบบทริปใกล้กรุงด้วยขนส่งสาธารณะ','ที่พักชุมชนกับแนวคิดท่องเที่ยวอย่างรับผิดชอบ','เส้นทางธรรมชาติที่ให้ความสำคัญกับการอนุรักษ์','ชิมอาหารท้องถิ่นเรียนรู้เรื่องราวผ่านจานอาหาร','รวมไอเดียท่องเที่ยวไทยสำหรับวันหยุด'],
+          sports:['ชุมชนจัดกิจกรรมวิ่งเพื่อสุขภาพสำหรับทุกวัย','วิทยาศาสตร์การกีฬากับการฟื้นฟูร่างกาย','เยาวชนทดลองฝึกทักษะกีฬาในพื้นที่สร้างสรรค์','เทคโนโลยีวิเคราะห์สมรรถนะช่วยวางแผนฝึกซ้อม','กีฬาเพื่อมวลชนสร้างความสัมพันธ์ในชุมชน','สรุปกิจกรรมกีฬาและแนวโน้มการออกกำลังกาย']
+        };
+        const photoIds = ['photo-1529107386315-e1a2ed48a620','photo-1611974789855-9c2a0a7236a3','photo-1526778548025-fa2f459cd5c1','photo-1518770660439-4636190af475','photo-1473341304170-971505b6b3b4','photo-1511632765486-a01980e01a18','photo-1509062522246-3755977927d7','photo-1497366754035-f200968a6e72','photo-1556761175-b413da4baf72','photo-1517248135467-4c7edcad34c4','photo-1500382017468-9049fed747ef','photo-1521737711867-e3b97375f902','photo-1490645935967-10de6ba17061','photo-1492684223066-81342ee5ff30','photo-1500530855697-b586d89ba3ee','photo-1461896836934-46f8a0a5e1bb'];
+        const base = Date.parse('2026-11-29T00:00:00+07:00');
         const list = [];
-        let counter = 1;
-        CATEGORIES.forEach((cat) => {
-          const items = CATEGORY_HEADLINES[cat.id] || [];
-          const photos = CATEGORY_PHOTOS[cat.id] || [FALLBACK_IMAGE];
-          items.forEach((item, idx) => {
+        CATEGORIES.forEach((cat,catIndex) => {
+          (samples[cat.id] || []).forEach((headline,index) => {
+            const publishedAt = new Date(base - index * 6 * 60 * 60 * 1000).toISOString();
+            const summary = 'ข่าวตัวอย่างเพื่อทดสอบหน้า ' + cat.th + ' ของ VIBE DAILY พร้อมภาพประกอบ การจัดลำดับข่าว และการอ่านบนมือถือและคอมพิวเตอร์';
             list.push({
-              id: `art-${counter++}`,
-              categoryId: cat.id,
-              titleTh: item.th,
-              titleEn: item.en,
-              summaryTh: item.sumTh,
-              summaryEn: item.sumEn,
-              image: photos[idx % photos.length],
-              time: `${idx + 1} ชั่วโมงที่แล้ว`,
-              author: 'กองบรรณาธิการ VIBE DAILY'
+              id:'test-' + cat.id + '-' + (index+1), categoryId:cat.id,
+              titleTh:'[ข่าวทดสอบ] ' + headline, titleEn:'[TEST STORY] ' + headline,
+              summaryTh:summary, summaryEn:summary,
+              contentTh:'<p><strong>หมายเหตุ: เนื้อหานี้จัดทำขึ้นเพื่อทดสอบเว็บไซต์เท่านั้น ไม่ใช่รายงานเหตุการณ์จริง</strong></p><p>' + summary + '</p><p>ตัวอย่างนี้จำลองรูปแบบข่าวของกองบรรณาธิการ โดยนำเสนอประเด็น ' + headline + ' พร้อมบริบท มุมมอง และประเด็นที่ผู้อ่านควรพิจารณา</p><p>ในการเผยแพร่ข่าวจริง กองบรรณาธิการจะตรวจสอบข้อมูลจากแหล่งข่าวที่เชื่อถือได้ ระบุวันเวลาและผู้เกี่ยวข้องอย่างชัดเจน พร้อมแยกข้อเท็จจริงออกจากความคิดเห็น</p><p>ข่าวตัวอย่างลำดับที่ ' + (index+1) + ' จาก 6 ข่าวในหมวด ' + cat.th + '</p>',
+              contentEn:'TEST CONTENT — This sample story is fictional and exists only to verify the VIBE DAILY preview layout.',
+              image:'https://images.unsplash.com/' + photoIds[catIndex] + '?auto=format&fit=crop&w=1200&q=82',
+              publishedAt, time:new Date(publishedAt).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}),
+              author:'กองบรรณาธิการ VIBE DAILY • ข่าวทดสอบ'
             });
           });
         });
@@ -1381,81 +1422,108 @@
       function renderAllCategoryDesks() {
         const container = document.getElementById('category-desks-container');
         if (!container) return;
-        const visible = CATEGORIES.filter((c) => c.id !== 'special' &&
-          (appState.activeCategory === 'all' || c.id === appState.activeCategory));
-
-        const renderCategory = (cat) => {
-          const articles = appState.articles.filter((a) => a.categoryId === cat.id);
-          if (!articles.length) return '';
-          const title = appState.lang === 'th' ? cat.th : cat.en;
-          return `
-            <section id="desk-${cat.id}" class="space-y-4 scroll-mt-28 min-w-0">
-              <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-2.5 h-6 rounded-sm ${cat.color} shrink-0"></span>
-                  <h3 class="text-lg font-extrabold text-stone-950 truncate">${title}</h3>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 hidden sm:inline">${cat.en}</span>
-                </div>
-                <span class="text-[11px] font-semibold text-stone-500 shrink-0">${articles.length} ${appState.lang === 'th' ? 'ข่าว' : 'Stories'}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${articles.slice(0,3).map((art) => `
-                  <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
-                    <div class="relative h-44 overflow-hidden bg-stone-100">
-                      <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                      <span class="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-bold text-white rounded ${cat.color}">${title}</span>
-                    </div>
-                    <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                      <h4 class="text-sm sm:text-base font-extrabold text-stone-950 line-clamp-2 group-hover:text-red-700 transition leading-snug">${getArticleTitle(art)}</h4>
-                      <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${getArticleSummary(art)}</p>
-                      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400">
-                        <span>${art.author}</span><span>${art.time}</span>
-                      </div>
-                    </div>
-                  </article>
-                `).join('')}
-              </div>
-            </section>
-          `;
-        };
-
-        const groups = [
-          { id:'core', title: appState.lang === 'th' ? 'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน' : 'Core News Desks', subtitle: appState.lang === 'th' ? 'อัปเดตข่าวเศรษฐกิจ การเมือง ต่างประเทศ อาชญากรรม และเทคโนโลยี' : 'Economy, politics, world, crime and technology', ids:['economy','politics','world','crime','tech'], className:'space-y-6' },
-          { id:'lifestyle', title: appState.lang === 'th' ? 'ไลฟ์สไตล์ & ชีวิตร่วมสมัย' : 'Lifestyle & Work', subtitle: appState.lang === 'th' ? 'เรื่องราวและแรงบันดาลใจสำหรับชีวิตประจำวัน' : 'Ideas and inspiration for everyday life', ids:['lifestyle'], className:'rounded-3xl bg-stone-100 border border-stone-200 p-5 sm:p-7 space-y-6' },
-          { id:'variety', title: appState.lang === 'th' ? 'บันเทิง • ท่องเที่ยว • กีฬา & ยานยนต์' : 'Entertainment • Travel • Sports & Automotive', subtitle: appState.lang === 'th' ? 'สีสัน ข่าวสาร และเรื่องราวหลากหลายรอบตัว' : 'Culture, sport and automotive stories', ids:['entertainment','sports','auto'], className:'space-y-6' }
+        const desks = [
+          { id:'politics', title:'การเมือง', en:'POLITICS', source:['politics'], group:'CORE DESKS' },
+          { id:'economy-finance', title:'เศรษฐกิจ-การเงิน', en:'ECONOMY & FINANCE', source:['economy'], group:'CORE DESKS' },
+          { id:'world', title:'ต่างประเทศ', en:'WORLD', source:['world'], group:'CORE DESKS' },
+          { id:'technology-ai', title:'เทคโนโลยี-AI', en:'TECHNOLOGY & AI', source:['tech'], group:'CORE DESKS' },
+          { id:'energy-transport', title:'พลังงาน-ขนส่ง', en:'ENERGY & TRANSPORT', source:[], group:'CORE DESKS' },
+          { id:'society-quality', title:'สังคม-คุณภาพชีวิต', en:'SOCIETY & QUALITY OF LIFE', source:[], group:'CORE DESKS' },
+          { id:'education', title:'การศึกษา', en:'EDUCATION', source:[], group:'CORE DESKS' },
+          { id:'business', title:'ข่าวธุรกิจ', en:'BUSINESS', source:[], group:'CORE DESKS' },
+          { id:'smart-smes', title:'ผู้ประกอบการ / Smart SMEs', en:'SMART SMEs', source:[], group:'CORE DESKS' },
+          { id:'public-relations', title:'ประชาสัมพันธ์', en:'PUBLIC RELATIONS', source:[], group:'CORE DESKS' },
+          { id:'agriculture', title:'เกษตรยุคใหม่', en:'SMART AGRICULTURE', source:[], group:'AGRICULTURE' },
+          { id:'work', title:'การทำงาน', en:'WORK', source:[], group:'LIFESTYLE & WORK' },
+          { id:'life-tips', title:'เคล็ดลับชีวิต', en:'LIFE TIPS', source:[], group:'LIFESTYLE & WORK' },
+          { id:'entertainment', title:'บันเทิง', en:'ENTERTAINMENT', source:['entertainment'], group:'VARIETY' },
+          { id:'travel', title:'ท่องเที่ยว', en:'TRAVEL', source:[], group:'VARIETY' },
+          { id:'sports', title:'กีฬา', en:'SPORTS', source:['sports'], group:'VARIETY' }
         ];
-        container.innerHTML = groups.map((group) => {
-          const cats = visible.filter((cat) => group.ids.includes(cat.id));
-          if (!cats.length) return '';
-          return `
-            <section id="desk-group-${group.id}" class="${group.className}">
-              <div class="flex items-center justify-between gap-3 border-b-2 ${group.id === 'lifestyle' ? 'border-stone-300' : 'border-stone-900'} pb-2">
-                <div>
-                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-950">${group.title}</h2>
-                  <p class="text-xs text-stone-500 mt-1">${group.subtitle}</p>
-                </div>
-                <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded ${group.id === 'lifestyle' ? 'bg-red-700 text-white' : 'bg-stone-900 text-white'}">${group.id === 'core' ? 'CORE DESKS' : group.id === 'lifestyle' ? 'LIFESTYLE & WORK' : 'VARIETY DESKS'}</span>
+        const groups = [
+          { id:'core', title:'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน', en:'CORE DESKS', subtitle:'อัปเดตข่าวการเมือง เศรษฐกิจ ต่างประเทศ เทคโนโลยี-AI พลังงาน และสังคม', desks:desks.filter(d=>d.group==='CORE DESKS') },
+          { id:'agriculture', title:'เกษตรยุคใหม่ & นวัตกรรมเกษตรไทย', en:'SMART AGRICULTURE', subtitle:'เกาะติดเทคโนโลยี Smart Farming เกษตรอินทรีย์ ราคาพืชผล และตลาดส่งออกเกษตรมูลค่าสูง', desks:desks.filter(d=>d.group==='AGRICULTURE') },
+          { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
+          { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
+        ];
+        const renderDesk = (desk) => {
+          const articles = appState.articles
+            .filter(a => a.categoryId === desk.id || desk.source.includes(a.categoryId))
+            .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0))
+            .slice(0,6);
+          const featured = articles[0];
+          const secondary = articles.slice(1);
+          const featuredCard = featured ? `
+            <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition lg:col-span-3">
+              <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
+                <img src="${featured.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(featured)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white rounded bg-brand-red">ข่าวล่าสุด • ข่าวทดสอบ</span>
               </div>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">${cats.map(renderCategory).join('')}</div>
-            </section>
-          `;
-        }).join('');
+              <div class="p-4 sm:p-5 space-y-2">
+                <h4 class="text-lg sm:text-xl font-extrabold text-stone-950 line-clamp-3 group-hover:text-red-700 transition leading-snug">${getArticleTitle(featured)}</h4>
+                <p class="text-sm text-stone-600 line-clamp-3 leading-relaxed">${getArticleSummary(featured)}</p>
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400"><span>${featured.author}</span><span>${featured.time}</span></div>
+              </div>
+            </article>` : '';
+          const secondaryCards = secondary.map((art,index)=>`
+            <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-lg overflow-hidden border border-stone-200 hover:shadow-sm transition flex gap-3 p-2">
+              <div class="w-24 sm:w-28 h-20 sm:h-24 shrink-0 overflow-hidden rounded bg-stone-100">
+                <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              </div>
+              <div class="min-w-0 flex-1 flex flex-col justify-center gap-1">
+                <span class="text-[9px] font-bold tracking-wide text-stone-400">ข่าวก่อนหน้า ${index+1}</span>
+                <h4 class="text-xs sm:text-sm font-bold text-stone-900 line-clamp-2 group-hover:text-red-700 leading-snug">${getArticleTitle(art)}</h4>
+                <span class="text-[10px] text-stone-400">${art.time}</span>
+              </div>
+            </article>`).join('');
+          const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
+          return `
+            <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0">
+              <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
+                <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
+                <button onclick="selectCategoryFilter('${desk.id}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">${articles.length ? featuredCard + (secondaryCards ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}</div>` : '') : empty}</div>
+            </section>`;
+        };
+        container.innerHTML = groups.map(group=>`
+          <section id="desk-group-${group.id}" class="space-y-6 ${group.id==='lifestyle'?'rounded-3xl bg-stone-100 border border-stone-200 p-5 sm:p-7':''}">
+            <div class="flex items-end justify-between gap-3 border-b-2 border-stone-900 pb-3">
+              <div><span class="text-[10px] font-bold tracking-[.18em] text-brand-red uppercase">${group.en}</span><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-950 mt-1">${group.title}</h2><p class="text-xs text-stone-500 mt-1">${group.subtitle}</p></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">${group.desks.map(renderDesk).join('')}</div>
+          </section>`).join('');
       }
 
       function renderYoutubeSection() {
         const grid = document.getElementById('youtube-videos-grid');
+        const frame = document.getElementById('vibe-tv-main-frame');
+        const title = document.getElementById('vibe-tv-main-title');
         if (!grid) return;
-        grid.innerHTML = appState.videos.map((v) => `
-          <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-            <div class="aspect-video bg-black">
-              <iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}" title="${v.titleTh}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <div class="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-              <h3 class="text-sm sm:text-base font-bold text-white line-clamp-2">${appState.lang === 'th' ? v.titleTh : (v.titleEn || v.titleTh)}</h3>
-              <p class="text-xs text-gray-400">${v.views}</p>
-            </div>
-          </div>
-        `).join('');
+        const videos = appState.videos || [];
+        if (!videos.length) {
+          grid.innerHTML = '<p class="text-sm text-gray-400">ยังไม่มีวิดีโอในเพลย์ลิสต์</p>';
+          if(frame) frame.src='';
+          if(title) title.textContent='VIBE DAILY TV';
+          return;
+        }
+        const active = videos[0];
+        if(frame) frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(active.youtubeId);
+        if(title) title.textContent = appState.lang === 'th' ? active.titleTh : (active.titleEn || active.titleTh);
+        grid.innerHTML = videos.map((v,index)=>`
+          <button type="button" onclick="selectVibeTvVideo('${v.id}')" class="w-full text-left bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-2.5 flex gap-3 items-center transition">
+            <span class="w-20 aspect-video bg-black rounded overflow-hidden shrink-0 relative"><img src="https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/mqdefault.jpg" alt="" class="w-full h-full object-cover" /><span class="absolute inset-0 flex items-center justify-center text-white text-xl">▶</span></span>
+            <span class="min-w-0"><span class="block text-xs font-bold text-white line-clamp-2">${appState.lang === 'th' ? v.titleTh : (v.titleEn || v.titleTh)}</span><span class="block text-[10px] text-gray-400 mt-1">${index===0?'กำลังแสดง':'VIBE DAILY Official'}</span></span>
+          </button>`).join('');
+      }
+
+      function selectVibeTvVideo(videoId) {
+        const video = (appState.videos || []).find(v=>String(v.id)===String(videoId));
+        if (!video) return;
+        const frame=document.getElementById('vibe-tv-main-frame');
+        const title=document.getElementById('vibe-tv-main-title');
+        if(frame) frame.src='https://www.youtube.com/embed/'+encodeURIComponent(video.youtubeId);
+        if(title) title.textContent=appState.lang==='th'?video.titleTh:(video.titleEn||video.titleTh);
       }
 
       function renderFooterLinks() {
