@@ -1487,15 +1487,23 @@
           image:imageUrl || (CATEGORY_PHOTOS[catId] || [FALLBACK_IMAGE])[0],
           time:'เมื่อสักครู่', author:'บรรณาธิการ VIBE DAILY'
         };
+        const submit=e.submitter;
+        if(submit) { submit.disabled=true; submit.textContent='กำลังบันทึกข่าว...'; }
         try {
           await saveArticleToSupabase(article);
-          await syncArticleMediaRecords(article);
           appState.articles.unshift(article);
+          try { await syncArticleMediaRecords(article); }
+          catch(mediaError) { console.error('Article media index sync failed; article content is saved',mediaError); }
           e.target.reset(); setEditorHtml('cms-content-th','');
           clearCmsImageField('cms-image-url','cms-image-file','cms-image-preview');
-          renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks();
-          closeCmsModal(); alert('เผยแพร่ข่าวเรียบร้อยแล้ว');
-        } catch(error) { console.error('Article publish failed',error); alert('เผยแพร่ข่าวไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ผู้ดูแลและการเชื่อมต่อฐานข้อมูล'); }
+          renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks(); renderCmsArticleManagerList();
+          closeCmsModal(); alert('บันทึกและเผยแพร่ข่าวเรียบร้อยแล้ว');
+        } catch(error) {
+          console.error('Article publish failed',error);
+          alert('บันทึกข่าวไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบการเข้าสู่ระบบและสิทธิ์ฐานข้อมูล'));
+        } finally {
+          if(submit) { submit.disabled=false; submit.textContent='เผยแพร่ข่าว'; }
+        }
       }
 
       async function handleAddVideoSubmit(e) {
