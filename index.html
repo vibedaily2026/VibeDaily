@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -20,17 +20,17 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
-              serifBody: ['Sarabun', '"Noto Sans Thai"', 'sans-serif'],
+              sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+              serifBody: ['"Playfair Display"', '"IBM Plex Sans Thai"', 'serif'],
             },
             colors: {
               brand: {
-                red: '#D61F26',
-                redDark: '#A8141A',
-                navy: '#0B132B',
-                slate: '#1C2541',
-                gold: '#D97706',
-                paper: '#F8F9FA',
+                red: '#B91C1C',
+                redDark: '#991B1B',
+                navy: '#141413',
+                slate: '#292524',
+                gold: '#B45309',
+                paper: '#FAF9F6',
               },
             },
           },
@@ -39,7 +39,7 @@
     </script>
     <style>
       html { scroll-behavior: smooth; }
-      body { font-family: 'Noto Sans Thai', 'Inter', sans-serif; background-color: #f8f9fa; color: #111827; }
+      body { font-family: 'IBM Plex Sans Thai', sans-serif; background-color: #faf9f6; color: #141413; }
       .article-body { font-family: 'Sarabun', 'Noto Sans Thai', sans-serif; overflow-wrap: anywhere; }
       .article-body p { margin: 0 0 1.15em; white-space: pre-wrap; }
       .article-body h2 { font-size: 1.45em; font-weight: 800; line-height: 1.35; margin: 1.4em 0 .65em; color: #0B132B; }
@@ -61,6 +61,36 @@
       .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+      /* VIBE DAILY Editorial / Modern Newsroom design system */
+      :root { --editorial-paper:#faf9f6; --editorial-ink:#141413; --editorial-muted:#57534e; --editorial-red:#b91c1c; --editorial-gold:#b45309; --editorial-line:#e7e5e4; }
+      html { scroll-behavior:smooth; }
+      body { background:var(--editorial-paper); color:var(--editorial-ink); font-family:'IBM Plex Sans Thai',sans-serif; }
+      .font-editorial, h1, h2 { font-family:'Playfair Display','IBM Plex Sans Thai',Georgia,serif; }
+      .article-body, input, textarea, select, button { font-family:'IBM Plex Sans Thai',sans-serif; }
+      .article-body { color:#292524; }
+      .article-body h2,.article-body h3 { color:var(--editorial-ink); }
+      .bg-brand-navy { background-color:#141413 !important; }
+      .bg-brand-slate { background-color:#292524 !important; }
+      .text-brand-navy { color:#141413 !important; }
+      .bg-brand-red { background-color:#b91c1c !important; }
+      .text-brand-red { color:#b91c1c !important; }
+      .border-brand-red { border-color:#b91c1c !important; }
+      .bg-brand-gold { background-color:#b45309 !important; }
+      .text-brand-gold { color:#b45309 !important; }
+      .bg-gray-50,.bg-gray-100 { background-color:#f5f5f4 !important; }
+      .border-gray-100,.border-gray-200 { border-color:#e7e5e4 !important; }
+      .text-gray-900,.text-gray-800 { color:#292524; }
+      .text-gray-700 { color:#44403c; }
+      .text-gray-500,.text-gray-400 { color:#78716c; }
+      header.bg-white { background:#fff !important; }
+      header .font-editorial { letter-spacing:-.035em; }
+      #breaking-ticker-track { color:#fff !important; }
+      #breaking-ticker-track a,#breaking-ticker-track span { color:#fff !important; }
+      #youtube-section,#video-desk-section { background:#141413 !important; }
+      footer.bg-brand-navy { background:#141413 !important; }
+      .article-body .article-gallery { gap:1rem; }
+      @media(max-width:640px){ header .font-editorial{font-size:1.85rem;} }
     </style>
   </head>
   <body class="antialiased selection:bg-brand-red selection:text-white">
@@ -103,13 +133,13 @@
 
     <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
-        <a href="#" onclick="resetCategoryFilter(); return false;" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand-red flex items-center justify-center text-white font-extrabold text-xl sm:text-2xl shadow-md group-hover:bg-brand-redDark transition">V</div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-navy">VIBE <span class="text-brand-red">DAILY</span></span>
+        <a href="#" onclick="resetCategoryFilter(); return false;" class="flex items-center gap-2.5 group min-w-0">
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span class="font-editorial text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-navy">VIBE <span class="text-brand-red">DAILY</span></span>
+              <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-200">NEWSROOM</span>
             </div>
-            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide" data-i18n="tagline">ก้าวทันทุกกระแสโลก • เจาะลึกทุกมิติข่าว</p>
+            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide mt-0.5" data-i18n="tagline">ก้าวทันทุกกระแสโลก • เจาะลึกทุกมิติข่าว</p>
           </div>
         </a>
 
@@ -140,7 +170,7 @@
       </nav>
     </header>
 
-    <div class="bg-white border-b border-gray-200 shadow-xs">
+    <div class="bg-brand-red text-white border-b border-red-900 shadow-xs">
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3">
         <span class="shrink-0 inline-flex items-center gap-1.5 bg-brand-red text-white text-[11px] sm:text-xs font-extrabold uppercase px-2.5 py-1 rounded tracking-wider">
           <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
