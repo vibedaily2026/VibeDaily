@@ -50,6 +50,10 @@
       .article-body figure { margin: 1.5em auto; max-width: 100%; }
       .article-body figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: .75rem; }
       .article-body figcaption { color: #6b7280; text-align: center; font-size: .9em; margin-top: .5em; }
+      .article-body .article-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin: 1.5em 0; }
+      .article-body .article-gallery figure { min-width: 0; margin: 0; }
+      .article-body .article-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+      @media (max-width: 560px) { .article-body .article-gallery { grid-template-columns: 1fr; gap: .85rem; } }
       @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
       .ticker-track { display: flex; width: max-content; animation: marqueeScroll 38s linear infinite; }
       .ticker-wrapper:hover .ticker-track { animation-play-state: paused; }
@@ -381,10 +385,12 @@
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','insertUnorderedList')" class="px-3 py-1.5 text-xs bg-white border rounded">• รายการ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','insertOrderedList')" class="px-3 py-1.5 text-xs bg-white border rounded">1. รายการ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-content-th','cms-content-image-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-navy rounded">📷 แทรกรูปภาพ</button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-content-th','cms-content-gallery-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-gold rounded">▦ แทรกแกลเลอรี่</button>
                 <input id="cms-content-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleArticleInlineImageUpload(event,'cms-content-th')" />
+                <input id="cms-content-gallery-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" onchange="handleArticleGalleryUpload(event,'cms-content-th')" />
               </div>
               <div id="cms-content-th" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="เริ่มเขียนเนื้อหาข่าว แบ่งย่อหน้าและแทรกรูปภาพในตำแหน่งที่ต้องการ..." class="min-h-[260px] max-h-[650px] overflow-y-auto p-4 border border-gray-300 rounded-b-xl bg-white text-sm leading-8 focus:outline-none focus:border-brand-red article-body"></div>
-              <p class="text-[11px] text-gray-500">คลิกตำแหน่งที่ต้องการแทรกรูปภาพ แล้วเลือกไฟล์ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB</p>
+              <p class="text-[11px] text-gray-500">คลิกตำแหน่งที่ต้องการแทรกภาพหรือแกลเลอรี่ก่อนเลือกไฟล์ รองรับ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB ต่อภาพ (แกลเลอรี่ 2–12 ภาพ)</p>
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="closeCmsModal()" class="px-4 py-2 text-sm font-bold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200">ยกเลิก</button>
@@ -445,7 +451,9 @@
                   <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-edit-content-th','insertUnorderedList')" class="px-3 py-1.5 text-xs border rounded">• รายการ</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-edit-content-th','insertOrderedList')" class="px-3 py-1.5 text-xs border rounded">1. รายการ</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-edit-content-th','cms-edit-content-image-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-navy rounded">📷 แทรกรูปภาพ</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-edit-content-th','cms-edit-content-gallery-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-gold rounded">▦ แทรกแกลเลอรี่</button>
                   <input id="cms-edit-content-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleArticleInlineImageUpload(event,'cms-edit-content-th')" />
+                  <input id="cms-edit-content-gallery-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" onchange="handleArticleGalleryUpload(event,'cms-edit-content-th')" />
                 </div>
                 <div id="cms-edit-content-th" contenteditable="true" role="textbox" aria-multiline="true" class="min-h-[220px] max-h-[600px] overflow-y-auto p-4 border border-amber-200 rounded-b-xl bg-white text-sm leading-8 focus:outline-none article-body"></div>
               </div>
@@ -681,13 +689,14 @@
       }
       function sanitizeArticleHtml(value) {
         const doc=new DOMParser().parseFromString(String(value || ''),'text/html');
-        const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','FIGURE','FIGCAPTION','IMG','A']);
+        const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','FIGURE','FIGCAPTION','IMG','A','DIV']);
         function clean(node) {
           if(node.nodeType===Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
           if(node.nodeType!==Node.ELEMENT_NODE) return document.createDocumentFragment();
           const tag=node.tagName;
-          if(!allowed.has(tag)) { const f=document.createDocumentFragment(); [...node.childNodes].forEach((n)=>f.appendChild(clean(n))); return f; }
+          if(!allowed.has(tag) || (tag==='DIV' && !node.classList.contains('article-gallery'))) { const f=document.createDocumentFragment(); [...node.childNodes].forEach((n)=>f.appendChild(clean(n))); return f; }
           const el=document.createElement(tag.toLowerCase());
+          if(tag==='DIV') { el.className='article-gallery'; }
           if(tag==='IMG') {
             const src=node.getAttribute('src') || '';
             if(!/^https:\/\//i.test(src)) return document.createTextNode('');
@@ -743,19 +752,42 @@
         } else el.insertAdjacentHTML('beforeend',html);
         savedArticleEditorRange=null;
       }
+      async function uploadArticleImageFile(file) {
+        const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
+        const path='articles/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+ext;
+        const {error}=await supabaseClient.storage.from('article-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+        if(error) throw error;
+        return supabaseClient.storage.from('article-media').getPublicUrl(path).data.publicUrl;
+      }
+      function validateArticleImageFile(file) {
+        return /^image\/(jpeg|png|webp|gif)$/.test(file.type) && file.size<=8*1024*1024;
+      }
       async function handleArticleInlineImageUpload(event,editorId) {
         const file=event.target.files && event.target.files[0]; event.target.value=''; if(!file) return;
         if(!cmsSession) { alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลดภาพ'); return; }
-        if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type) || file.size>8*1024*1024) { alert('รองรับ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB'); return; }
+        if(!validateArticleImageFile(file)) { alert('รองรับ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB'); return; }
         try {
-          const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
-          const path='articles/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+ext;
-          const {error}=await supabaseClient.storage.from('article-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-          if(error) throw error;
-          const {data}=supabaseClient.storage.from('article-media').getPublicUrl(path);
+          const url=await uploadArticleImageFile(file);
           const caption=prompt('คำบรรยายใต้ภาพ (ไม่บังคับ)','') || '';
-          insertArticleHtmlAtCursor(editorId,'<figure><img src="'+escapeArticleText(data.publicUrl)+'" alt="'+escapeArticleText(caption)+'"><figcaption>'+escapeArticleText(caption)+'</figcaption></figure><p><br></p>');
+          insertArticleHtmlAtCursor(editorId,'<figure><img src="'+escapeArticleText(url)+'" alt="'+escapeArticleText(caption)+'"><figcaption>'+escapeArticleText(caption)+'</figcaption></figure><p><br></p>');
         } catch(error) { console.error('Image upload failed',error); alert('อัปโหลดภาพไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ผู้ดูแลหรือขนาดไฟล์'); }
+      }
+      async function handleArticleGalleryUpload(event,editorId) {
+        const files=Array.from(event.target.files || []); event.target.value='';
+        if(!files.length) return;
+        if(!cmsSession) { alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลดภาพ'); return; }
+        if(files.length<2 || files.length>12) { alert('กรุณาเลือกภาพสำหรับแกลเลอรี่ 2–12 ภาพ'); return; }
+        const invalid=files.find((file)=>!validateArticleImageFile(file));
+        if(invalid) { alert('ทุกภาพต้องเป็น JPG, PNG, WebP หรือ GIF และมีขนาดไม่เกิน 8 MB ต่อภาพ'); return; }
+        try {
+          const uploaded=[];
+          for(const file of files) {
+            const url=await uploadArticleImageFile(file);
+            const caption=prompt('คำบรรยายภาพ: '+file.name+' (ไม่บังคับ)','') || '';
+            uploaded.push('<figure><img src="'+escapeArticleText(url)+'" alt="'+escapeArticleText(caption || file.name)+'"><figcaption>'+escapeArticleText(caption)+'</figcaption></figure>');
+          }
+          insertArticleHtmlAtCursor(editorId,'<div class="article-gallery">'+uploaded.join('')+'</div><p><br></p>');
+        } catch(error) { console.error('Gallery upload failed',error); alert('อัปโหลดแกลเลอรี่ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ผู้ดูแลและลองใหม่'); }
       }
       async function verifyCmsSession(session) {
         if(!session?.user?.id) return false;
