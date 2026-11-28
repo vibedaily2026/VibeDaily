@@ -91,6 +91,27 @@
       footer.bg-brand-navy { background:#141413 !important; }
       .article-body .article-gallery { gap:1rem; }
       @media(max-width:640px){ header .font-editorial{font-size:1.85rem;} }
+
+      /* Approved VIBE DAILY NEWSROOM reference layout */
+      :root { --bg-paper:#faf9f6; --bg-card:#fff; --ink-main:#141413; --ink-muted:#57534e; --accent-red:#b91c1c; --accent-gold:#b45309; --border-subtle:#e7e5e4; }
+      body { background:#faf9f6 !important; color:#141413 !important; }
+      .ticker-track { animation-duration:36s; }
+      .ticker-wrapper { min-width:0; }
+      #breaking-ticker-track { color:#fff !important; }
+      #breaking-ticker-track button { color:#fff !important; }
+      #breaking-ticker-track button:hover { color:#fbbf24 !important; }
+      header.bg-white { background:#fff !important; }
+      header nav.bg-brand-navy { background:#141413 !important; }
+      #hero-news-section { align-items:start; }
+      #lead-story-container > article { border-radius:1rem; }
+      #special-reports { background:#fff; border-color:#e7e5e4; }
+      #youtube-section { background:#141413 !important; border:1px solid #292524; border-radius:1.5rem; }
+      footer.bg-brand-navy { background:#141413 !important; }
+      .article-body .article-gallery { gap:1rem; }
+      @media(max-width:640px) {
+        header .font-editorial { font-size:1.85rem; }
+        #hero-news-section { gap:1rem; }
+      }
     </style>
   </head>
   <body class="antialiased selection:bg-brand-red selection:text-white">
@@ -127,6 +148,18 @@
             </svg>
             <span data-i18n="cmsButton">หลังบ้าน CMS</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-brand-red text-white border-b border-red-900 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3">
+        <span class="shrink-0 inline-flex items-center gap-1.5 bg-brand-red text-white text-[11px] sm:text-xs font-extrabold uppercase px-2.5 py-1 rounded tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+          <span data-i18n="breakingBadge">ข่าวด่วน</span>
+        </span>
+        <div class="ticker-wrapper overflow-hidden flex-1 relative">
+          <div id="breaking-ticker-track" class="ticker-track gap-8 text-xs sm:text-sm font-medium text-gray-800"></div>
         </div>
       </div>
     </div>
@@ -170,17 +203,7 @@
       </nav>
     </header>
 
-    <div class="bg-brand-red text-white border-b border-red-900 shadow-xs">
-      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3">
-        <span class="shrink-0 inline-flex items-center gap-1.5 bg-brand-red text-white text-[11px] sm:text-xs font-extrabold uppercase px-2.5 py-1 rounded tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
-          <span data-i18n="breakingBadge">ข่าวด่วน</span>
-        </span>
-        <div class="ticker-wrapper overflow-hidden flex-1 relative">
-          <div id="breaking-ticker-track" class="ticker-track gap-8 text-xs sm:text-sm font-medium text-gray-800"></div>
-        </div>
-      </div>
-    </div>
+
 
     <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-10">
       <section id="search-results-section" class="hidden space-y-4">
@@ -191,9 +214,9 @@
         <div id="search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
       </section>
 
-      <section id="hero-news-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div id="lead-story-container" class="lg:col-span-7"></div>
-        <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+      <section id="hero-news-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="lead-story-container" class="lg:col-span-8"></div>
+        <aside class="lg:col-span-4 flex flex-col gap-4">
           <div class="flex items-center justify-between border-b-2 border-brand-navy pb-1.5">
             <h2 class="text-base sm:text-lg font-extrabold text-brand-navy flex items-center gap-2">
               <span class="w-2.5 h-2.5 bg-brand-red rounded-xs"></span>
@@ -202,7 +225,12 @@
             <span class="text-xs font-semibold text-gray-400">TOP HEADLINES</span>
           </div>
           <div id="secondary-stories-container" class="space-y-3.5 flex-1"></div>
-        </div>
+          <div class="rounded-2xl border border-stone-200 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 text-white p-5 shadow-sm mt-1">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-amber-400 font-bold mb-2"><span>SPONSORED PARTNER</span><span>300 × 250</span></div>
+            <h3 class="font-editorial text-xl font-bold leading-snug mb-2">พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์</h3>
+            <p class="text-xs text-stone-300 leading-relaxed">พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY</p>
+          </div>
+        </aside>
       </section>
 
       <div id="midpage-banner-container" class="w-full">
