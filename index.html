@@ -319,6 +319,17 @@
             <input id="cms-login-password" type="password" autocomplete="current-password" required placeholder="รหัสผ่าน" class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl" />
             <p id="cms-login-message" class="text-xs text-red-600" role="status"></p>
             <button type="submit" class="w-full px-5 py-2.5 text-sm font-bold text-white bg-brand-red rounded-xl">เข้าสู่ระบบ CMS</button>
+            <button type="button" onclick="requestCmsPasswordReset()" class="w-full text-sm font-semibold text-brand-navy hover:text-brand-red">ลืมรหัสผ่าน?</button>
+          </form>
+        </div>
+        <div id="cms-recovery-panel" class="hidden p-6">
+          <form onsubmit="submitCmsNewPassword(event)" class="max-w-md mx-auto space-y-4">
+            <h3 class="text-lg font-extrabold text-brand-navy">ตั้งรหัสผ่านใหม่</h3>
+            <p class="text-sm text-gray-600">กรอกรหัสผ่านใหม่สำหรับบัญชีผู้ดูแลของคุณ</p>
+            <input id="cms-new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)" class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl" />
+            <input id="cms-confirm-password" type="password" autocomplete="new-password" minlength="8" required placeholder="ยืนยันรหัสผ่านใหม่" class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl" />
+            <p id="cms-recovery-message" class="text-xs text-gray-600" role="status"></p>
+            <button type="submit" class="w-full px-5 py-2.5 text-sm font-bold text-white bg-brand-red rounded-xl">บันทึกรหัสผ่านใหม่</button>
           </form>
         </div>
         <div id="cms-tabs" class="hidden flex border-b border-gray-200 bg-gray-50 px-6 pt-3 gap-2 overflow-x-auto">
@@ -754,9 +765,57 @@
       }
       function showCmsLogin() {
         document.getElementById('cms-login-panel').classList.remove('hidden');
+        document.getElementById('cms-recovery-panel').classList.add('hidden');
         document.getElementById('cms-tabs').classList.add('hidden');
         document.getElementById('cms-workspace').classList.add('hidden');
       }
+      function showCmsRecovery() {
+        document.getElementById('cms-login-panel').classList.add('hidden');
+        document.getElementById('cms-recovery-panel').classList.remove('hidden');
+        document.getElementById('cms-tabs').classList.add('hidden');
+        document.getElementById('cms-workspace').classList.add('hidden');
+        document.getElementById('cms-modal').classList.remove('hidden');
+      }
+      async function requestCmsPasswordReset() {
+        const email=document.getElementById('cms-login-email').value.trim();
+        const message=document.getElementById('cms-login-message');
+        if(!email) { message.textContent='กรุณากรอกอีเมลบัญชีผู้ดูแลก่อน'; return; }
+        message.className='text-xs text-gray-600';
+        message.textContent='กำลังส่งคำขอ...';
+        const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});
+        if(error) {
+          console.error('CMS password reset request failed',error);
+          message.className='text-xs text-red-600';
+          message.textContent='ส่งคำขอไม่สำเร็จ กรุณาลองอีกครั้ง หรือติดต่อผู้ดูแลระบบ';
+          return;
+        }
+        message.textContent='หากอีเมลนี้ลงทะเบียนไว้ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ กรุณาตรวจสอบกล่องจดหมายและ Spam';
+      }
+      async function submitCmsNewPassword(event) {
+        event.preventDefault();
+        const password=document.getElementById('cms-new-password').value;
+        const confirm=document.getElementById('cms-confirm-password').value;
+        const message=document.getElementById('cms-recovery-message');
+        if(password.length<8) { message.textContent='รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'; return; }
+        if(password!==confirm) { message.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+        message.textContent='กำลังบันทึกรหัสผ่าน...';
+        const {error}=await supabaseClient.auth.updateUser({password});
+        if(error) {
+          console.error('CMS password update failed',error);
+          message.textContent='ตั้งรหัสผ่านไม่สำเร็จ ลิงก์อาจหมดอายุแล้ว กรุณาขอลิงก์ใหม่';
+          return;
+        }
+        await supabaseClient.auth.signOut();
+        cmsSession=null;
+        document.getElementById('cms-new-password').value='';
+        document.getElementById('cms-confirm-password').value='';
+        showCmsLogin();
+        document.getElementById('cms-login-message').className='text-xs text-green-700';
+        document.getElementById('cms-login-message').textContent='ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่';
+      }
+      supabaseClient.auth.onAuthStateChange((event) => {
+        if(event==='PASSWORD_RECOVERY') showCmsRecovery();
+      });
       function showCmsWorkspace() {
         document.getElementById('cms-login-panel').classList.add('hidden');
         document.getElementById('cms-tabs').classList.remove('hidden');
