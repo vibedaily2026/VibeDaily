@@ -1447,9 +1447,9 @@
         archive.classList.toggle('hidden',expanded);
         archive.classList.toggle('flex',!expanded);
         button.setAttribute('aria-expanded',String(!expanded));
-        button.textContent=expanded
-          ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archive.children.length+' ข่าว)'
-          : 'ซ่อนข่าวก่อนหน้า';
+        button.textContent=appState.lang==='th'
+          ? (expanded ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archive.children.length+' ข่าว)' : 'ซ่อนข่าวก่อนหน้า')
+          : (expanded ? 'Read all previous stories ('+archive.children.length+')' : 'Hide previous stories');
       }
 
       function renderAllCategoryDesks() {
@@ -1515,7 +1515,7 @@
             <div class="space-y-2">
               <div id="desk-archive-${desk.id}" class="hidden flex-col gap-2">${archiveCards}</div>
               <button type="button" onclick="toggleCategoryArchive('${desk.id}',this)" aria-expanded="false" class="w-full rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-2 text-xs font-bold text-brand-red transition">
-                อ่านข่าวก่อนหน้าทั้งหมด (${archived.length} ข่าว)
+                ${appState.lang==='th' ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archived.length+' ข่าว)' : 'Read all previous stories ('+archived.length+')'}
               </button>
             </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
