@@ -655,8 +655,7 @@
       }
 
       function mapCategoryToDbSlug(categoryId) {
-        const aliases = { tech: 'technology', world: 'general', crime: 'general', auto: 'general', special: 'general' };
-        return aliases[categoryId] || categoryId || 'general';
+        return categoryId || 'general';
       }
 
       async function fetchArticlesFromSupabase() {
@@ -1007,16 +1006,22 @@
       }
 
       const CATEGORIES = [
-        { id: 'economy', th: 'เศรษฐกิจ', en: 'Economy', color: 'bg-emerald-600' },
-        { id: 'politics', th: 'การเมือง', en: 'Politics', color: 'bg-blue-700' },
-        { id: 'world', th: 'ต่างประเทศ', en: 'World', color: 'bg-indigo-600' },
-        { id: 'crime', th: 'อาชญากรรม', en: 'Crime', color: 'bg-red-700' },
-        { id: 'sports', th: 'กีฬา', en: 'Sports', color: 'bg-orange-600' },
-        { id: 'entertainment', th: 'บันเทิง', en: 'Entertainment', color: 'bg-pink-600' },
-        { id: 'tech', th: 'เทคโนโลยี', en: 'Technology', color: 'bg-cyan-600' },
-        { id: 'auto', th: 'ยานยนต์', en: 'Automotive', color: 'bg-slate-700' },
-        { id: 'lifestyle', th: 'ไลฟ์สไตล์', en: 'Lifestyle', color: 'bg-amber-600' },
-        { id: 'special', th: 'รายงานพิเศษ', en: 'Special Report', color: 'bg-brand-red' }
+        { id:'politics', th:'การเมือง', en:'Politics', color:'bg-blue-700' },
+        { id:'economy-finance', th:'เศรษฐกิจ-การเงิน', en:'Economy & Finance', color:'bg-emerald-700' },
+        { id:'world', th:'ต่างประเทศ', en:'World', color:'bg-indigo-600' },
+        { id:'technology-ai', th:'เทคโนโลยี-AI', en:'Technology & AI', color:'bg-cyan-700' },
+        { id:'energy-transport', th:'พลังงาน-ขนส่ง', en:'Energy & Transport', color:'bg-slate-700' },
+        { id:'society-quality', th:'สังคม-คุณภาพชีวิต', en:'Society & Quality of Life', color:'bg-teal-700' },
+        { id:'education', th:'การศึกษา', en:'Education', color:'bg-violet-700' },
+        { id:'business', th:'ข่าวธุรกิจ', en:'Business', color:'bg-stone-800' },
+        { id:'smart-smes', th:'ผู้ประกอบการ / Smart SMEs', en:'Smart SMEs', color:'bg-amber-700' },
+        { id:'public-relations', th:'ประชาสัมพันธ์', en:'Public Relations', color:'bg-rose-700' },
+        { id:'agriculture', th:'เกษตรยุคใหม่', en:'Smart Agriculture', color:'bg-green-700' },
+        { id:'work', th:'การทำงาน', en:'Work', color:'bg-sky-700' },
+        { id:'life-tips', th:'เคล็ดลับชีวิต', en:'Life Tips', color:'bg-orange-700' },
+        { id:'entertainment', th:'บันเทิง', en:'Entertainment', color:'bg-pink-700' },
+        { id:'travel', th:'ท่องเที่ยว', en:'Travel', color:'bg-blue-600' },
+        { id:'sports', th:'กีฬา', en:'Sports', color:'bg-red-700' }
       ];
 
       const SOCIAL_CHANNELS = [
@@ -1422,26 +1427,43 @@
           { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
         ];
         const renderDesk = (desk) => {
-          const articles = appState.articles.filter(a=>desk.source.includes(a.categoryId)).slice(0,3);
-          const cards = articles.length ? articles.map(art=>`
-            <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
-              <div class="relative h-44 overflow-hidden bg-stone-100">
-                <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                <span class="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-bold text-white rounded bg-brand-red">${desk.title}</span>
+          const articles = appState.articles
+            .filter(a => a.categoryId === desk.id || desk.source.includes(a.categoryId))
+            .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0))
+            .slice(0,6);
+          const featured = articles[0];
+          const secondary = articles.slice(1);
+          const featuredCard = featured ? `
+            <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition lg:col-span-3">
+              <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
+                <img src="${featured.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(featured)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white rounded bg-brand-red">ข่าวล่าสุด • ข่าวทดสอบ</span>
               </div>
-              <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                <h4 class="text-sm sm:text-base font-extrabold text-stone-950 line-clamp-2 group-hover:text-red-700 transition leading-snug">${getArticleTitle(art)}</h4>
-                <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${getArticleSummary(art)}</p>
-                <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400"><span>${art.author}</span><span>${art.time}</span></div>
+              <div class="p-4 sm:p-5 space-y-2">
+                <h4 class="text-lg sm:text-xl font-extrabold text-stone-950 line-clamp-3 group-hover:text-red-700 transition leading-snug">${getArticleTitle(featured)}</h4>
+                <p class="text-sm text-stone-600 line-clamp-3 leading-relaxed">${getArticleSummary(featured)}</p>
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400"><span>${featured.author}</span><span>${featured.time}</span></div>
               </div>
-            </article>`).join('') : `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 sm:col-span-2">กำลังเตรียมพื้นที่ข่าวหมวด${desk.title} — เมื่อมีข่าวเผยแพร่ ข่าวจะแสดงที่นี่โดยอัตโนมัติ</div>`;
+            </article>` : '';
+          const secondaryCards = secondary.map((art,index)=>`
+            <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-lg overflow-hidden border border-stone-200 hover:shadow-sm transition flex gap-3 p-2">
+              <div class="w-24 sm:w-28 h-20 sm:h-24 shrink-0 overflow-hidden rounded bg-stone-100">
+                <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              </div>
+              <div class="min-w-0 flex-1 flex flex-col justify-center gap-1">
+                <span class="text-[9px] font-bold tracking-wide text-stone-400">ข่าวก่อนหน้า ${index+1}</span>
+                <h4 class="text-xs sm:text-sm font-bold text-stone-900 line-clamp-2 group-hover:text-red-700 leading-snug">${getArticleTitle(art)}</h4>
+                <span class="text-[10px] text-stone-400">${art.time}</span>
+              </div>
+            </article>`).join('');
+          const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
           return `
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0">
               <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
                 <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
-                <button onclick="selectCategoryFilter('${desk.source[0]||'all'}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
+                <button onclick="selectCategoryFilter('${desk.id}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cards}</div>
+              <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">${articles.length ? featuredCard + (secondaryCards ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}</div>` : '') : empty}</div>
             </section>`;
         };
         container.innerHTML = groups.map(group=>`
