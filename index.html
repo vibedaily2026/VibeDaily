@@ -131,10 +131,10 @@
         <div class="flex items-center gap-3">
           <span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span data-i18n="liveEdition">LIVE EDITION</span>
+            <span data-i18n="liveEdition">ฉบับออนไลน์อัปเดตสด</span>
           </span>
           <span class="text-gray-500">|</span>
-          <span id="current-date-display" class="text-gray-300">กำลังโหลดวันที่...</span>
+          <span id="current-date-display" class="text-gray-300">กำลังโหลดวันที่...</span><span class="text-gray-500">|</span><span class="text-gray-300">กรุงเทพฯ • ฉบับออนไลน์อัปเดตสด</span>
         </div>
         <div class="flex items-center gap-3 sm:gap-4">
           <div id="header-social-links" class="hidden md:flex items-center gap-2.5"></div>
@@ -172,7 +172,7 @@
               <span class="font-editorial text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-navy">VIBE <span class="text-brand-red">DAILY</span></span>
               <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-200">NEWSROOM</span>
             </div>
-            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide mt-0.5" data-i18n="tagline">ก้าวทันทุกกระแสโลก • เจาะลึกทุกมิติข่าว</p>
+            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide mt-0.5" data-i18n="tagline">เจาะลึกข่าวเศรษฐกิจ การเมือง เทคโนโลยี-AI ธุรกิจ และไลฟ์สไตล์ร่วมสมัย</p>
           </div>
         </a>
 
@@ -233,6 +233,11 @@
         </aside>
       </section>
 
+      <div class="rounded-xl border border-stone-200 bg-white px-4 py-5 text-center space-y-1">
+        <div class="text-[10px] font-bold tracking-[.2em] text-stone-400">AD SPACE</div>
+        <div class="font-bold text-stone-700">พื้นที่โฆษณาผู้สนับสนุนหลัก (Header Banner 728×90)</div>
+        <p class="text-xs text-stone-500">เข้าถึงผู้อ่านกลุ่มผู้บริหาร นักลงทุน และคนรุ่นใหม่ • คลิกเพื่อดูรายละเอียดลงโฆษณา</p>
+      </div>
       <div id="midpage-banner-container" class="w-full">
         <a id="midpage-banner-link" href="#special-reports" class="block relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-navy via-brand-slate to-brand-red p-5 sm:p-6 text-white shadow-md hover:shadow-lg transition group">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -259,6 +264,11 @@
       </section>
 
       <div id="category-desks-container" class="space-y-10"></div>
+      <div class="rounded-xl border border-stone-200 bg-white px-4 py-5 text-center space-y-1">
+        <div class="text-[10px] font-bold tracking-[.2em] text-stone-400">ADS</div>
+        <div class="font-bold text-stone-700">พื้นที่โฆษณาแนะนำ • 970×120 px</div>
+        <p class="text-xs text-stone-500">เปิดรับสปอนเซอร์และแบนเนอร์ประชาสัมพันธ์องค์กร — รองรับทั้งภาพนิ่งและลิงก์แคมเปญ</p>
+      </div>
 
       <section id="youtube-section" class="bg-brand-navy text-white rounded-2xl p-5 sm:p-7 shadow-lg space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
@@ -278,7 +288,13 @@
             <span>↗</span>
           </a>
         </div>
-        <div id="youtube-videos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-3">
+            <div id="vibe-tv-player" class="aspect-video bg-black rounded-xl overflow-hidden border border-white/10"><iframe id="vibe-tv-main-frame" class="w-full h-full" src="" title="VIBE DAILY TV" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+            <div class="space-y-1"><h3 id="vibe-tv-main-title" class="text-base sm:text-lg font-bold text-white">VIBE DAILY TV</h3><p class="text-xs text-gray-400">VIBE DAILY Official Channel • วิดีโอจาก YouTube</p></div>
+          </div>
+          <aside class="lg:col-span-4 space-y-3"><div class="flex items-center justify-between border-b border-white/15 pb-2"><h3 class="font-bold text-white">เพลย์ลิสต์วิดีโอแนะนำ</h3><span class="text-[10px] text-gray-400">VIDEO PLAYLIST</span></div><div id="youtube-videos-grid" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div></aside>
+        </div>
       </section>
     </main>
 
@@ -1381,81 +1397,91 @@
       function renderAllCategoryDesks() {
         const container = document.getElementById('category-desks-container');
         if (!container) return;
-        const visible = CATEGORIES.filter((c) => c.id !== 'special' &&
-          (appState.activeCategory === 'all' || c.id === appState.activeCategory));
-
-        const renderCategory = (cat) => {
-          const articles = appState.articles.filter((a) => a.categoryId === cat.id);
-          if (!articles.length) return '';
-          const title = appState.lang === 'th' ? cat.th : cat.en;
-          return `
-            <section id="desk-${cat.id}" class="space-y-4 scroll-mt-28 min-w-0">
-              <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-2.5 h-6 rounded-sm ${cat.color} shrink-0"></span>
-                  <h3 class="text-lg font-extrabold text-stone-950 truncate">${title}</h3>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 hidden sm:inline">${cat.en}</span>
-                </div>
-                <span class="text-[11px] font-semibold text-stone-500 shrink-0">${articles.length} ${appState.lang === 'th' ? 'ข่าว' : 'Stories'}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${articles.slice(0,3).map((art) => `
-                  <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
-                    <div class="relative h-44 overflow-hidden bg-stone-100">
-                      <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                      <span class="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-bold text-white rounded ${cat.color}">${title}</span>
-                    </div>
-                    <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                      <h4 class="text-sm sm:text-base font-extrabold text-stone-950 line-clamp-2 group-hover:text-red-700 transition leading-snug">${getArticleTitle(art)}</h4>
-                      <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${getArticleSummary(art)}</p>
-                      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400">
-                        <span>${art.author}</span><span>${art.time}</span>
-                      </div>
-                    </div>
-                  </article>
-                `).join('')}
-              </div>
-            </section>
-          `;
-        };
-
-        const groups = [
-          { id:'core', title: appState.lang === 'th' ? 'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน' : 'Core News Desks', subtitle: appState.lang === 'th' ? 'อัปเดตข่าวเศรษฐกิจ การเมือง ต่างประเทศ อาชญากรรม และเทคโนโลยี' : 'Economy, politics, world, crime and technology', ids:['economy','politics','world','crime','tech'], className:'space-y-6' },
-          { id:'lifestyle', title: appState.lang === 'th' ? 'ไลฟ์สไตล์ & ชีวิตร่วมสมัย' : 'Lifestyle & Work', subtitle: appState.lang === 'th' ? 'เรื่องราวและแรงบันดาลใจสำหรับชีวิตประจำวัน' : 'Ideas and inspiration for everyday life', ids:['lifestyle'], className:'rounded-3xl bg-stone-100 border border-stone-200 p-5 sm:p-7 space-y-6' },
-          { id:'variety', title: appState.lang === 'th' ? 'บันเทิง • ท่องเที่ยว • กีฬา & ยานยนต์' : 'Entertainment • Travel • Sports & Automotive', subtitle: appState.lang === 'th' ? 'สีสัน ข่าวสาร และเรื่องราวหลากหลายรอบตัว' : 'Culture, sport and automotive stories', ids:['entertainment','sports','auto'], className:'space-y-6' }
+        const desks = [
+          { id:'politics', title:'การเมือง', en:'POLITICS', source:['politics'], group:'CORE DESKS' },
+          { id:'economy-finance', title:'เศรษฐกิจ-การเงิน', en:'ECONOMY & FINANCE', source:['economy'], group:'CORE DESKS' },
+          { id:'world', title:'ต่างประเทศ', en:'WORLD', source:['world'], group:'CORE DESKS' },
+          { id:'technology-ai', title:'เทคโนโลยี-AI', en:'TECHNOLOGY & AI', source:['tech'], group:'CORE DESKS' },
+          { id:'energy-transport', title:'พลังงาน-ขนส่ง', en:'ENERGY & TRANSPORT', source:['auto'], group:'CORE DESKS' },
+          { id:'society-quality', title:'สังคม-คุณภาพชีวิต', en:'SOCIETY & QUALITY OF LIFE', source:['crime'], group:'CORE DESKS' },
+          { id:'education', title:'การศึกษา', en:'EDUCATION', source:[], group:'CORE DESKS' },
+          { id:'business', title:'ข่าวธุรกิจ', en:'BUSINESS', source:['economy'], group:'CORE DESKS' },
+          { id:'smart-smes', title:'ผู้ประกอบการ / Smart SMEs', en:'SMART SMEs', source:['economy'], group:'CORE DESKS' },
+          { id:'public-relations', title:'ประชาสัมพันธ์', en:'PUBLIC RELATIONS', source:['special'], group:'CORE DESKS' },
+          { id:'agriculture', title:'เกษตรยุคใหม่', en:'SMART AGRICULTURE', source:[], group:'AGRICULTURE' },
+          { id:'work', title:'การทำงาน', en:'WORK', source:['lifestyle'], group:'LIFESTYLE & WORK' },
+          { id:'life-tips', title:'เคล็ดลับชีวิต', en:'LIFE TIPS', source:['lifestyle'], group:'LIFESTYLE & WORK' },
+          { id:'entertainment', title:'บันเทิง', en:'ENTERTAINMENT', source:['entertainment'], group:'VARIETY' },
+          { id:'travel', title:'ท่องเที่ยว', en:'TRAVEL', source:['world'], group:'VARIETY' },
+          { id:'sports', title:'กีฬา', en:'SPORTS', source:['sports'], group:'VARIETY' }
         ];
-        container.innerHTML = groups.map((group) => {
-          const cats = visible.filter((cat) => group.ids.includes(cat.id));
-          if (!cats.length) return '';
-          return `
-            <section id="desk-group-${group.id}" class="${group.className}">
-              <div class="flex items-center justify-between gap-3 border-b-2 ${group.id === 'lifestyle' ? 'border-stone-300' : 'border-stone-900'} pb-2">
-                <div>
-                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-950">${group.title}</h2>
-                  <p class="text-xs text-stone-500 mt-1">${group.subtitle}</p>
-                </div>
-                <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded ${group.id === 'lifestyle' ? 'bg-red-700 text-white' : 'bg-stone-900 text-white'}">${group.id === 'core' ? 'CORE DESKS' : group.id === 'lifestyle' ? 'LIFESTYLE & WORK' : 'VARIETY DESKS'}</span>
+        const groups = [
+          { id:'core', title:'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน', en:'CORE DESKS', subtitle:'อัปเดตข่าวการเมือง เศรษฐกิจ ต่างประเทศ เทคโนโลยี-AI พลังงาน และสังคม', desks:desks.filter(d=>d.group==='CORE DESKS') },
+          { id:'agriculture', title:'เกษตรยุคใหม่ & นวัตกรรมเกษตรไทย', en:'SMART AGRICULTURE', subtitle:'เกาะติดเทคโนโลยี Smart Farming เกษตรอินทรีย์ ราคาพืชผล และตลาดส่งออกเกษตรมูลค่าสูง', desks:desks.filter(d=>d.group==='AGRICULTURE') },
+          { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
+          { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
+        ];
+        const renderDesk = (desk) => {
+          const articles = appState.articles.filter(a=>desk.source.includes(a.categoryId)).slice(0,3);
+          const cards = articles.length ? articles.map(art=>`
+            <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
+              <div class="relative h-44 overflow-hidden bg-stone-100">
+                <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-bold text-white rounded bg-brand-red">${desk.title}</span>
               </div>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">${cats.map(renderCategory).join('')}</div>
-            </section>
-          `;
-        }).join('');
+              <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                <h4 class="text-sm sm:text-base font-extrabold text-stone-950 line-clamp-2 group-hover:text-red-700 transition leading-snug">${getArticleTitle(art)}</h4>
+                <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${getArticleSummary(art)}</p>
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400"><span>${art.author}</span><span>${art.time}</span></div>
+              </div>
+            </article>`).join('') : `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 sm:col-span-2">กำลังเตรียมพื้นที่ข่าวหมวด${desk.title} — เมื่อมีข่าวเผยแพร่ ข่าวจะแสดงที่นี่โดยอัตโนมัติ</div>`;
+          return `
+            <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0">
+              <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
+                <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
+                <button onclick="selectCategoryFilter('${desk.source[0]||'all'}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cards}</div>
+            </section>`;
+        };
+        container.innerHTML = groups.map(group=>`
+          <section id="desk-group-${group.id}" class="space-y-6 ${group.id==='lifestyle'?'rounded-3xl bg-stone-100 border border-stone-200 p-5 sm:p-7':''}">
+            <div class="flex items-end justify-between gap-3 border-b-2 border-stone-900 pb-3">
+              <div><span class="text-[10px] font-bold tracking-[.18em] text-brand-red uppercase">${group.en}</span><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-950 mt-1">${group.title}</h2><p class="text-xs text-stone-500 mt-1">${group.subtitle}</p></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">${group.desks.map(renderDesk).join('')}</div>
+          </section>`).join('');
       }
 
       function renderYoutubeSection() {
         const grid = document.getElementById('youtube-videos-grid');
+        const frame = document.getElementById('vibe-tv-main-frame');
+        const title = document.getElementById('vibe-tv-main-title');
         if (!grid) return;
-        grid.innerHTML = appState.videos.map((v) => `
-          <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-            <div class="aspect-video bg-black">
-              <iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}" title="${v.titleTh}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <div class="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-              <h3 class="text-sm sm:text-base font-bold text-white line-clamp-2">${appState.lang === 'th' ? v.titleTh : (v.titleEn || v.titleTh)}</h3>
-              <p class="text-xs text-gray-400">${v.views}</p>
-            </div>
-          </div>
-        `).join('');
+        const videos = appState.videos || [];
+        if (!videos.length) {
+          grid.innerHTML = '<p class="text-sm text-gray-400">ยังไม่มีวิดีโอในเพลย์ลิสต์</p>';
+          if(frame) frame.src='';
+          if(title) title.textContent='VIBE DAILY TV';
+          return;
+        }
+        const active = videos[0];
+        if(frame) frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(active.youtubeId);
+        if(title) title.textContent = appState.lang === 'th' ? active.titleTh : (active.titleEn || active.titleTh);
+        grid.innerHTML = videos.map((v,index)=>`
+          <button type="button" onclick="selectVibeTvVideo('${v.id}')" class="w-full text-left bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-2.5 flex gap-3 items-center transition">
+            <span class="w-20 aspect-video bg-black rounded overflow-hidden shrink-0 relative"><img src="https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/mqdefault.jpg" alt="" class="w-full h-full object-cover" /><span class="absolute inset-0 flex items-center justify-center text-white text-xl">▶</span></span>
+            <span class="min-w-0"><span class="block text-xs font-bold text-white line-clamp-2">${appState.lang === 'th' ? v.titleTh : (v.titleEn || v.titleTh)}</span><span class="block text-[10px] text-gray-400 mt-1">${index===0?'กำลังแสดง':'VIBE DAILY Official'}</span></span>
+          </button>`).join('');
+      }
+
+      function selectVibeTvVideo(videoId) {
+        const video = (appState.videos || []).find(v=>String(v.id)===String(videoId));
+        if (!video) return;
+        const frame=document.getElementById('vibe-tv-main-frame');
+        const title=document.getElementById('vibe-tv-main-title');
+        if(frame) frame.src='https://www.youtube.com/embed/'+encodeURIComponent(video.youtubeId);
+        if(title) title.textContent=appState.lang==='th'?video.titleTh:(video.titleEn||video.titleTh);
       }
 
       function renderFooterLinks() {
