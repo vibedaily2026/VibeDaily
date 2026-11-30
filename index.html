@@ -1346,48 +1346,7 @@
         { id: 'vid-3', youtubeId: 'jNQXAC9IVRw', titleTh: 'VIBE DAILY LIVE: สรุปข่าวเด่นรอบวัน ทันทุกประเด็นร้อน', titleEn: 'VIBE DAILY LIVE: Daily Headline Roundup & Breaking Analysis', views: '215K views • สดวันนี้' }
       ];
 
-      function buildInitialArticles() {
-        const previewHost = location.hostname !== 'vibedaily.vercel.app' && !location.hostname.endsWith('vibedaily.com');
-        if (!previewHost) return [];
-        const samples = {
-          politics:['เวทีนโยบายสาธารณะจำลอง เสนอแนวทางยกระดับบริการภาครัฐ','แนวคิดงบประมาณท้องถิ่นกับการพัฒนาเมืองน่าอยู่','ข้อเสนอระบบข้อมูลเปิดเพื่อเพิ่มความโปร่งใสภาครัฐ','เวทีรับฟังเสียงประชาชนต่อโครงการพัฒนาเมือง','แนวทางบริการดิจิทัลภาครัฐที่ประชาชนเข้าถึงง่าย','สรุปประเด็นทดสอบด้านการบริหารประเทศประจำสัปดาห์'],
-          'economy-finance':['วิเคราะห์โจทย์เศรษฐกิจไทยกับกำลังซื้อในประเทศ','ตลาดทุนจำลองกับบทเรียนการกระจายความเสี่ยง','ธุรกิจไทยเตรียมรับความผันผวนของต้นทุนและค่าเงิน','แนวโน้มการเงินดิจิทัลกับพฤติกรรมผู้บริโภค','จับตาการลงทุนโครงสร้างพื้นฐานและโอกาสธุรกิจ','สรุปภาพรวมเศรษฐกิจจำลองประจำสัปดาห์'],
-          world:['ความร่วมมือภูมิภาคกับโจทย์ห่วงโซ่อุปทานโลก','เมืองนานาชาติทดลองแนวทางรับมือสภาพภูมิอากาศ','เวทีความร่วมมือข้ามพรมแดนกับเศรษฐกิจดิจิทัล','ทิศทางการค้าโลกกับโอกาสของผู้ส่งออกไทย','นวัตกรรมเมืองอัจฉริยะจากต่างประเทศที่น่าศึกษา','สรุปประเด็นต่างประเทศสำหรับผู้อ่านไทย'],
-          'technology-ai':['องค์กรไทยทดลองใช้ AI เพิ่มประสิทธิภาพงานบริการ','เปิดมุมมองความปลอดภัยไซเบอร์สำหรับธุรกิจยุคใหม่','เทคโนโลยีคลาวด์กับการเปลี่ยนผ่านองค์กรขนาดกลาง','ห้องทดลองนวัตกรรมดิจิทัลกับอนาคตอุตสาหกรรม','แนวทางใช้ AI อย่างรับผิดชอบในสถานศึกษาและองค์กร','รวมเทรนด์เทคโนโลยีที่ควรติดตามประจำสัปดาห์'],
-          'energy-transport':['ต้นแบบสถานีชาร์จ EV เชื่อมต่อระบบขนส่งชุมชน','แนวคิดโครงข่ายไฟฟ้าอัจฉริยะรองรับพลังงานหมุนเวียน','เมืองทดลองระบบรถโดยสารพลังงานสะอาด','นวัตกรรมแบตเตอรี่กับโจทย์การจัดเก็บพลังงาน','ออกแบบการเดินทางเชื่อมต่อขนส่งสาธารณะอย่างไร้รอยต่อ','สรุปเทรนด์พลังงานและคมนาคมแห่งอนาคต'],
-          'society-quality':['ชุมชนต้นแบบสร้างพื้นที่สาธารณะเพื่อทุกวัย','แนวทางเมืองเดินได้กับคุณภาพชีวิตคนเมือง','อาสาสมัครดิจิทัลช่วยเชื่อมบริการชุมชน','การออกแบบพื้นที่สีเขียวเพื่อสุขภาวะที่ดี','รู้เท่าทันข้อมูลสุขภาพออนไลน์ก่อนแชร์ต่อ','ประเด็นสังคมที่ควรชวนกันติดตามประจำสัปดาห์'],
-          education:['ห้องเรียนทดลองเชื่อมทักษะอาชีพกับสถานประกอบการ','แนวทางเรียนรู้ตลอดชีวิตสำหรับคนทำงานยุคใหม่','โรงเรียนต้นแบบใช้โครงงานพัฒนาทักษะคิดวิเคราะห์','AI ในห้องเรียน: โอกาสและข้อควรระวังสำหรับครู','ทักษะดิจิทัลที่ผู้เรียนควรมีในทศวรรษหน้า','สรุปแนวคิดการศึกษาและนวัตกรรมการเรียนรู้'],
-          business:['ธุรกิจไทยทดลองโมเดลบริการใหม่ตอบโจทย์ผู้บริโภค','องค์กรปรับซัพพลายเชนด้วยข้อมูลและระบบอัตโนมัติ','แบรนด์ท้องถิ่นต่อยอดสินค้าไทยสู่ตลาดออนไลน์','แนวทางบริหารต้นทุนสำหรับธุรกิจที่กำลังเติบโต','ธุรกิจบริการออกแบบประสบการณ์ลูกค้าแบบไร้รอยต่อ','สรุปกรณีศึกษาธุรกิจสำหรับผู้บริหาร'],
-          'smart-smes':['SMEs ทดลองใช้เครื่องมือดิจิทัลบริหารร้านค้า','ผู้ประกอบการชุมชนสร้างแบรนด์ด้วยเรื่องเล่าท้องถิ่น','ธุรกิจขนาดเล็กวางแผนขายออนไลน์อย่างเป็นระบบ','แนวคิดบัญชีต้นทุนง่าย ๆ ช่วยเจ้าของกิจการตัดสินใจ','ผู้ประกอบการไทยทดลองขยายตลาดผ่านแพลตฟอร์ม','คู่มือแนวคิดพัฒนาธุรกิจเล็กให้พร้อมเติบโต'],
-          'public-relations':['เปิดพื้นที่กิจกรรมชุมชนสร้างเครือข่ายผู้ประกอบการ','เชิญร่วมเวทีแลกเปลี่ยนนวัตกรรมเพื่อสังคม','องค์กรต้นแบบจัดกิจกรรมอาสาพัฒนาทักษะเยาวชน','ประชาสัมพันธ์โครงการอบรมทักษะดิจิทัลสำหรับประชาชน','เปิดรับผลงานกิจกรรมสร้างสรรค์จากเครือข่ายท้องถิ่น','รวมกำหนดการกิจกรรมและข่าวประชาสัมพันธ์จำลอง'],
-          agriculture:['Smart Farming ใช้เซนเซอร์ช่วยวางแผนให้น้ำพืช','เกษตรอินทรีย์ต้นแบบเพิ่มมูลค่าผลผลิตชุมชน','โรงเรือนอัจฉริยะทดลองจัดการอุณหภูมิและความชื้น','แปรรูปผลผลิตท้องถิ่นสร้างโอกาสสินค้าเกษตรพรีเมียม','แพลตฟอร์มข้อมูลช่วยเกษตรกรติดตามราคาพืชผล','สรุปนวัตกรรมเกษตรไทยที่น่าจับตา'],
-          work:['องค์กรทดลองรูปแบบทำงานยืดหยุ่นเพิ่มสมดุลชีวิต','ทักษะสื่อสารที่ช่วยให้ทีมทำงานร่วมกันได้ดี','แนวทางจัดการเวลาและประชุมให้มีประสิทธิภาพ','คนทำงานยุคใหม่เรียนรู้ทักษะใหม่ควบคู่ประสบการณ์','ออกแบบพื้นที่ทำงานที่ส่งเสริมสมาธิและความคิดสร้างสรรค์','สรุปแนวโน้มโลกการทำงานประจำสัปดาห์'],
-          'life-tips':['จัดบ้านอย่างไรให้พื้นที่เล็กใช้งานได้คุ้มค่า','วางแผนการเงินส่วนบุคคลด้วยเป้าหมายที่ทำได้จริง','เทคนิคพักสายตาและจัดสมดุลเวลาหน้าจอ','เลือกกิจกรรมวันหยุดเติมพลังให้ชีวิตประจำวัน','แนวทางสร้างนิสัยอ่านหนังสือวันละเล็กน้อย','รวมเคล็ดลับชีวิตเรียบง่ายที่นำไปปรับใช้ได้'],
-          entertainment:['เบื้องหลังงานสร้างสรรค์กับพลังของทีมโปรดักชัน','ศิลปินรุ่นใหม่ทดลองผสมผสานดนตรีหลายวัฒนธรรม','ซีรีส์และคอนเทนต์ออนไลน์กับพฤติกรรมผู้ชมยุคใหม่','เทศกาลศิลปะจำลองเปิดพื้นที่ให้คนรุ่นใหม่','แฟชั่นและวัฒนธรรมป๊อปสะท้อนตัวตนคนเมือง','สรุปสีสันวัฒนธรรมบันเทิงประจำสัปดาห์'],
-          travel:['ชวนเที่ยวเมืองรองผ่านเส้นทางวัฒนธรรมชุมชน','ออกแบบทริปใกล้กรุงด้วยขนส่งสาธารณะ','ที่พักชุมชนกับแนวคิดท่องเที่ยวอย่างรับผิดชอบ','เส้นทางธรรมชาติที่ให้ความสำคัญกับการอนุรักษ์','ชิมอาหารท้องถิ่นเรียนรู้เรื่องราวผ่านจานอาหาร','รวมไอเดียท่องเที่ยวไทยสำหรับวันหยุด'],
-          sports:['ชุมชนจัดกิจกรรมวิ่งเพื่อสุขภาพสำหรับทุกวัย','วิทยาศาสตร์การกีฬากับการฟื้นฟูร่างกาย','เยาวชนทดลองฝึกทักษะกีฬาในพื้นที่สร้างสรรค์','เทคโนโลยีวิเคราะห์สมรรถนะช่วยวางแผนฝึกซ้อม','กีฬาเพื่อมวลชนสร้างความสัมพันธ์ในชุมชน','สรุปกิจกรรมกีฬาและแนวโน้มการออกกำลังกาย']
-        };
-        const photoIds = ['photo-1529107386315-e1a2ed48a620','photo-1611974789855-9c2a0a7236a3','photo-1526778548025-fa2f459cd5c1','photo-1518770660439-4636190af475','photo-1473341304170-971505b6b3b4','photo-1511632765486-a01980e01a18','photo-1509062522246-3755977927d7','photo-1497366754035-f200968a6e72','photo-1556761175-b413da4baf72','photo-1517248135467-4c7edcad34c4','photo-1500382017468-9049fed747ef','photo-1521737711867-e3b97375f902','photo-1490645935967-10de6ba17061','photo-1492684223066-81342ee5ff30','photo-1500530855697-b586d89ba3ee','photo-1461896836934-46f8a0a5e1bb'];
-        const base = Date.parse('2026-11-29T00:00:00+07:00');
-        const list = [];
-        CATEGORIES.forEach((cat,catIndex) => {
-          (samples[cat.id] || []).forEach((headline,index) => {
-            const publishedAt = new Date(base - index * 6 * 60 * 60 * 1000).toISOString();
-            const summary = 'ข่าวตัวอย่างเพื่อทดสอบหน้า ' + cat.th + ' ของ VIBE DAILY พร้อมภาพประกอบ การจัดลำดับข่าว และการอ่านบนมือถือและคอมพิวเตอร์';
-            list.push({
-              id:'test-' + cat.id + '-' + (index+1), categoryId:cat.id,
-              titleTh:'[ข่าวทดสอบ] ' + headline, titleEn:'[TEST STORY] ' + headline,
-              summaryTh:summary, summaryEn:summary,
-              contentTh:'<p><strong>หมายเหตุ: เนื้อหานี้จัดทำขึ้นเพื่อทดสอบเว็บไซต์เท่านั้น ไม่ใช่รายงานเหตุการณ์จริง</strong></p><p>' + summary + '</p><p>ตัวอย่างนี้จำลองรูปแบบข่าวของกองบรรณาธิการ โดยนำเสนอประเด็น ' + headline + ' พร้อมบริบท มุมมอง และประเด็นที่ผู้อ่านควรพิจารณา</p><p>ในการเผยแพร่ข่าวจริง กองบรรณาธิการจะตรวจสอบข้อมูลจากแหล่งข่าวที่เชื่อถือได้ ระบุวันเวลาและผู้เกี่ยวข้องอย่างชัดเจน พร้อมแยกข้อเท็จจริงออกจากความคิดเห็น</p><p>ข่าวตัวอย่างลำดับที่ ' + (index+1) + ' จาก 6 ข่าวในหมวด ' + cat.th + '</p>',
-              contentEn:'TEST CONTENT — This sample story is fictional and exists only to verify the VIBE DAILY preview layout.',
-              image:'https://images.unsplash.com/' + photoIds[catIndex] + '?auto=format&fit=crop&w=1200&q=82',
-              publishedAt, time:new Date(publishedAt).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}),
-              author:'กองบรรณาธิการ VIBE DAILY • ข่าวทดสอบ'
-            });
-          });
-        });
-        return list;
-      }
+      function buildInitialArticles() { return []; }
 
       const appState = {
         lang: 'th',
@@ -1589,10 +1548,16 @@
         }).format(date);
       }
 
+      function isEligibleDailyLeadArticle(article) {
+        const title = String(article?.titleTh || article?.titleEn || '');
+        const isMarkedTest = String(article?.id || '').startsWith('test-') || /\\[(ข่าวทดสอบ|TEST STORY)\\]/i.test(title);
+        return article?.isPersisted === true && !isMarkedTest && !!article.publishedAt;
+      }
+
       function selectDailyLeadArticle() {
         const todayKey = getBangkokDateKey(new Date());
         const candidates = appState.articles.filter((article) =>
-          article.publishedAt && getBangkokDateKey(article.publishedAt) === todayKey
+          isEligibleDailyLeadArticle(article) && getBangkokDateKey(article.publishedAt) === todayKey
         );
         appState.dailyLeadDateKey = todayKey;
         appState.dailyLeadArticleId = candidates.length
@@ -1606,7 +1571,7 @@
         const specialGrid = document.getElementById('special-reports-grid');
         const todayKey = getBangkokDateKey(new Date());
         const todayArticles = appState.articles.filter((article) =>
-          article.publishedAt && getBangkokDateKey(article.publishedAt) === todayKey
+          isEligibleDailyLeadArticle(article) && getBangkokDateKey(article.publishedAt) === todayKey
         );
         const lead = todayArticles.find((article) => String(article.id) === String(appState.dailyLeadArticleId)) || null;
         if (!lead) {
@@ -2328,16 +2293,13 @@
         if (requestedLang === 'en' || requestedLang === 'th') appState.lang = requestedLang;
         updateDateAndCounter();
         refreshVisitorStats();
-        const initialArticles = buildInitialArticles();
         const [remoteArticles,remoteVideos] = await Promise.all([
           fetchArticlesFromSupabase().catch(error=>{console.error(error);return null;}),
           fetchVideosFromSupabase().catch(error=>{console.error(error);return null;}),
           loadHomepagePresentationSettings().catch(error=>{console.error(error);return null;}),
           loadSocialSettings().catch(error=>{console.error(error);return null;})
         ]);
-        appState.articles = Array.isArray(remoteArticles)
-          ? [...remoteArticles, ...initialArticles]
-          : initialArticles;
+        appState.articles = Array.isArray(remoteArticles) ? remoteArticles : [];
         if(Array.isArray(remoteVideos)) appState.videos=[...remoteVideos,...INITIAL_VIDEOS];
         selectDailyLeadArticle();
         applyBannerAndPopupUI();
