@@ -1787,7 +1787,7 @@
           return;
         }
         listEl.innerHTML = appState.articles.map((art) => {
-          const cat = getCategoryObj(art.categoryId);
+          const categoryBadges=getArticleCategoryIds(art).map(id=>getCategoryObj(id)).map(cat=>`${categoryBadges}`).join('');
           return `
             <div class="p-3 flex items-center justify-between gap-3 hover:bg-gray-50">
               <div class="flex items-center gap-3 min-w-0 flex-1">
