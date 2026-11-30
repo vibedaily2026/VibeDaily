@@ -1937,6 +1937,20 @@
         if (tab === 'youtube') renderCmsVideoManagerList();
       }
 
+      async function requestArticleTranslation(articleId) {
+        const {data}=await supabaseClient.auth.getSession();
+        const token=data?.session?.access_token || cmsSession?.access_token;
+        if(!token) throw new Error('กรุณาเข้าสู่ระบบ CMS ใหม่');
+        const response=await fetch('/api/translate-article',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+          body:JSON.stringify({articleId:String(articleId)})
+        });
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(result.error || 'Translation request failed');
+        return result;
+      }
+
       async function translateAllArticlesToEnglish() {
         if (!cmsSession?.access_token) { alert('กรุณาเข้าสู่ระบบ CMS ก่อน'); return; }
         const button=document.getElementById('cms-translate-all');
@@ -1952,13 +1966,7 @@
           const article=articles[index];
           progress.textContent='กำลังตรวจและแปลข่าว '+(index+1)+'/'+articles.length+' • สำเร็จ '+translated+' • ข้าม '+skipped+' • ไม่สำเร็จ '+failed;
           try {
-            const response=await fetch('/api/translate-article',{
-              method:'POST',
-              headers:{'Content-Type':'application/json','Authorization':'Bearer '+cmsSession.access_token},
-              body:JSON.stringify({articleId:article.id})
-            });
-            const result=await response.json().catch(()=>({}));
-            if(!response.ok) throw new Error(result.error || 'Translation request failed');
+            const result=await requestArticleTranslation(article.id);
             if(result.translated) {
               article.titleEn=result.titleEn || article.titleEn;
               article.summaryEn=result.summaryEn || article.summaryEn;
@@ -2038,15 +2046,23 @@
         if(!art.categoryIds.length) { alert('กรุณาเลือกหมวดหมู่ข่าวอย่างน้อย 1 หมวด'); return; }
         art.categoryId=art.categoryIds[0];
         const cover=document.getElementById('cms-edit-image-url').value.trim(); if(cover) art.image=cover;
-        art.titleTh=title; art.titleEn=title;
-        art.summaryTh=document.getElementById('cms-edit-summary-th').value.trim(); art.summaryEn=art.summaryTh;
-        art.contentTh=content; art.contentEn=content;
+        art.titleTh=title; art.titleEn='';
+        art.summaryTh=document.getElementById('cms-edit-summary-th').value.trim(); art.summaryEn='';
+        art.contentTh=content; art.contentEn='';
         try {
           if(!art.isPersisted) art.id=crypto.randomUUID();
           if(art.isPersisted) await updateArticleInSupabase(art); else await saveArticleToSupabase(art);
           await syncArticleMediaRecords(art);
+          let translationMessage='';
+          try {
+            const translated=await requestArticleTranslation(art.id);
+            art.titleEn=translated.titleEn || ''; art.summaryEn=translated.summaryEn || ''; art.contentEn=translated.contentEn || '';
+          } catch(translationError) {
+            console.warn('Article saved; English translation is pending',translationError);
+            translationMessage=' (ฉบับภาษาอังกฤษยังไม่พร้อม: '+translationError.message+')';
+          }
           cancelEditArticle(); renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks(); renderCmsArticleManagerList();
-          alert('บันทึกการแก้ไขข่าวเรียบร้อยแล้ว');
+          alert('บันทึกการแก้ไขข่าวเรียบร้อยแล้ว'+translationMessage);
         } catch(error) { console.error('Article update failed',error); alert('บันทึกข่าวไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือข้อมูลในระบบ'); }
       }
 
@@ -2084,10 +2100,18 @@
           appState.articles.unshift(article);
           try { await syncArticleMediaRecords(article); }
           catch(mediaError) { console.error('Article media index sync failed; article content is saved',mediaError); }
+          let translationMessage='';
+          try {
+            const translated=await requestArticleTranslation(article.id);
+            article.titleEn=translated.titleEn || ''; article.summaryEn=translated.summaryEn || ''; article.contentEn=translated.contentEn || '';
+          } catch(translationError) {
+            console.warn('Article published; English translation is pending',translationError);
+            translationMessage=' (ฉบับภาษาอังกฤษยังไม่พร้อม: '+translationError.message+')';
+          }
           e.target.reset(); setEditorHtml('cms-content-th','');
           clearCmsImageField('cms-image-url','cms-image-file','cms-image-preview');
           renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks(); renderCmsArticleManagerList();
-          closeCmsModal(); alert('บันทึกและเผยแพร่ข่าวเรียบร้อยแล้ว');
+          closeCmsModal(); alert('บันทึกและเผยแพร่ข่าวเรียบร้อยแล้ว'+translationMessage);
         } catch(error) {
           console.error('Article publish failed',error);
           alert('บันทึกข่าวไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบการเข้าสู่ระบบและสิทธิ์ฐานข้อมูล'));
