@@ -1394,6 +1394,8 @@
         activeCategory: 'all',
         searchQuery: '',
         articles: [],
+        dailyLeadArticleId: null,
+        dailyLeadDateKey: null,
         videos: [...INITIAL_VIDEOS],
         banners: {
           topbarEnabled: false,
@@ -1576,13 +1578,43 @@
         }).join('');
       }
 
+      function getBangkokDateKey(value) {
+        const date = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Bangkok',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(date);
+      }
+
+      function selectDailyLeadArticle() {
+        const todayKey = getBangkokDateKey(new Date());
+        const candidates = appState.articles.filter((article) =>
+          article.publishedAt && getBangkokDateKey(article.publishedAt) === todayKey
+        );
+        appState.dailyLeadDateKey = todayKey;
+        appState.dailyLeadArticleId = candidates.length
+          ? candidates[Math.floor(Math.random() * candidates.length)].id
+          : null;
+      }
+
       function renderHeroAndSpecials() {
         const leadContainer = document.getElementById('lead-story-container');
         const secContainer = document.getElementById('secondary-stories-container');
         const specialGrid = document.getElementById('special-reports-grid');
-        if (!appState.articles.length) return;
-
-        const lead = appState.articles[0];
+        const todayKey = getBangkokDateKey(new Date());
+        const todayArticles = appState.articles.filter((article) =>
+          article.publishedAt && getBangkokDateKey(article.publishedAt) === todayKey
+        );
+        const lead = todayArticles.find((article) => String(article.id) === String(appState.dailyLeadArticleId)) || null;
+        if (!lead) {
+          leadContainer.innerHTML = `
+            <div class="min-h-[260px] sm:min-h-[320px] lg:min-h-[384px] rounded-2xl border border-stone-200 bg-white flex items-center justify-center p-8 text-center">
+              <div><div class="text-3xl mb-3">📰</div><p class="font-bold text-stone-700">${appState.lang === 'th' ? 'วันนี้ยังไม่มีข่าวเผยแพร่สำหรับพื้นที่ข่าวเด่น' : 'No stories have been published for today’s lead slot yet.'}</p><p class="text-sm text-stone-500 mt-2">${appState.lang === 'th' ? 'เมื่อมีการเผยแพร่ข่าวในวันนี้ ระบบจะสุ่มข่าวมาแสดงในส่วนนี้' : 'A randomly selected story published today will appear here.'}</p></div>
+            </div>`;
+        } else {
         const leadCat = getCategoryObj(lead.categoryId);
         leadContainer.innerHTML = `
           <article onclick="openArticleModal('${lead.id}')" class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition h-full flex flex-col">
@@ -1612,8 +1644,9 @@
             </div>
           </article>
         `;
+        }
 
-        const secondary = appState.articles.slice(1, 5);
+        const secondary = appState.articles.filter((article) => String(article.id) !== String(lead?.id)).slice(0, 4);
         secContainer.innerHTML = secondary.map((art) => {
           const cat = getCategoryObj(art.categoryId);
           return `
@@ -2306,6 +2339,7 @@
           ? [...remoteArticles, ...initialArticles]
           : initialArticles;
         if(Array.isArray(remoteVideos)) appState.videos=[...remoteVideos,...INITIAL_VIDEOS];
+        selectDailyLeadArticle();
         applyBannerAndPopupUI();
 
         if (renderStandaloneArticlePage()) return;
