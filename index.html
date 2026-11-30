@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VIBE DAILY — สำนักข่าวออนไลน์ ก้าวทันทุกกระแสโลก</title>
+    <title>VIBE DAILY — ข่าววันนี้ เพื่อโลกวันพรุ่งนี้ | Today's News. Tomorrow's World.</title>
     <meta
       name="description"
       content="VIBE DAILY สำนักข่าวออนไลน์ 2 ภาษา ไทย - อังกฤษ รายงานข่าวสด เศรษฐกิจ ต่างประเทศ วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม กีฬา บันเทิง และไลฟ์สไตล์"
@@ -114,6 +114,22 @@
         header .font-editorial { font-size:1.85rem; }
         #hero-news-section { gap:1rem; }
       }
+      body.article-reader-page { background:#f5f5f4 !important; }
+      body.article-reader-page > :not(#article-reader-modal) { display:none !important; }
+      body.article-reader-page #article-reader-modal {
+        display:block !important; position:static !important; inset:auto !important;
+        min-height:100vh; overflow:visible !important; padding:24px 16px !important;
+        background:#f5f5f4 !important; backdrop-filter:none !important;
+      }
+      body.article-reader-page #article-reader-modal > div {
+        max-width:860px; margin:0 auto; border-radius:18px;
+        box-shadow:0 12px 40px rgba(20,20,19,.10);
+      }
+      body.article-reader-page #modal-article-content { overflow-wrap:anywhere; }
+      @media(max-width:640px) {
+        body.article-reader-page #article-reader-modal { padding:0 !important; }
+        body.article-reader-page #article-reader-modal > div { border-radius:0; margin:0 auto; min-height:100vh; }
+      }
     </style>
   </head>
   <body class="antialiased selection:bg-brand-red selection:text-white">
@@ -138,8 +154,8 @@
           <span class="text-gray-500">|</span>
           <span id="current-date-display" class="text-gray-300">กำลังโหลดวันที่...</span><span class="text-gray-500">|</span><span class="text-gray-300">กรุงเทพฯ • ฉบับออนไลน์อัปเดตสด</span>
         </div>
-        <div class="flex items-center gap-3 sm:gap-4">
-          <div id="header-social-links" class="hidden md:flex items-center gap-2.5"></div>
+        <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
+          <div id="header-social-links" class="flex items-center gap-1.5 sm:gap-2.5"></div>
           <div class="flex items-center bg-white/10 rounded-full p-0.5 border border-white/15">
             <button id="btn-lang-th" onclick="setLanguage('th')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold transition bg-brand-red text-white">ไทย</button>
             <button id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold transition text-gray-300 hover:text-white">EN</button>
@@ -158,7 +174,7 @@
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3">
         <span class="shrink-0 inline-flex items-center gap-1.5 bg-brand-red text-white text-[11px] sm:text-xs font-extrabold uppercase px-2.5 py-1 rounded tracking-wider">
           <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
-          <span data-i18n="breakingBadge">ข่าวด่วน</span>
+          <span data-i18n="breakingBadge">ข่าวเด่น</span>
         </span>
         <div class="ticker-wrapper overflow-hidden flex-1 relative">
           <div id="breaking-ticker-track" class="ticker-track gap-8 text-xs sm:text-sm font-medium text-gray-800"></div>
@@ -174,7 +190,7 @@
               <span class="font-editorial text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-navy">VIBE <span class="text-brand-red">DAILY</span></span>
               <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-200">NEWSROOM</span>
             </div>
-            <p class="text-[11px] sm:text-xs text-gray-500 font-medium tracking-wide mt-0.5" data-i18n="tagline">เจาะลึกข่าวเศรษฐกิจ การเมือง เทคโนโลยี-AI ธุรกิจ และไลฟ์สไตล์ร่วมสมัย</p>
+            <div class="mt-1 leading-snug"><p class="text-[11px] sm:text-xs text-gray-600 font-semibold tracking-wide">ข่าววันนี้ เพื่อโลกวันพรุ่งนี้</p><p class="text-[10px] sm:text-[11px] text-gray-500 font-medium tracking-wide">Today's News. Tomorrow's World.</p></div>
           </div>
         </a>
 
@@ -265,6 +281,36 @@
 
     </main>
 
+    <section id="contact-section" class="bg-white border-y border-stone-200 scroll-mt-28">
+      <div class="max-w-7xl mx-auto px-4 py-10 sm:py-12">
+        <div class="max-w-3xl mx-auto text-center mb-7">
+          <span class="text-xs font-bold tracking-[.18em] text-brand-red uppercase">VIBE DAILY CONTACT</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">ติดต่อ VIBE DAILY</h2>
+          <p class="text-sm sm:text-base text-stone-600 mt-2">ติดต่อกองบรรณาธิการ ประสานงานข่าว ประชาสัมพันธ์ และสอบถามพื้นที่โฆษณา</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
+          <a href="tel:+66640396490" class="group flex items-start gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-5 hover:border-brand-red hover:shadow-md transition">
+            <span class="w-11 h-11 shrink-0 rounded-xl bg-brand-red text-white flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3l2 5-2 1.5a16 16 0 007 7L16.5 14l5 2v3a2 2 0 01-2 2C10.4 21 3 13.6 3 5z"/></svg></span>
+            <span class="min-w-0"><span class="block text-xs font-bold text-stone-500">โทรศัพท์ติดต่อ</span><strong class="block text-xl text-brand-navy mt-1 group-hover:text-brand-red">064-039-6490</strong><span class="block text-xs text-stone-500 mt-1">แตะเพื่อโทรออกจากโทรศัพท์มือถือ</span></span>
+          </a>
+          <a href="mailto:vibedaily2026@gmail.com" class="group flex items-start gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-5 hover:border-brand-red hover:shadow-md transition">
+            <span class="w-11 h-11 shrink-0 rounded-xl bg-brand-navy text-white flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h18v14H3zM3 7l9 6 9-6"/></svg></span>
+            <span class="min-w-0"><span class="block text-xs font-bold text-stone-500">อีเมล</span><strong class="block text-base sm:text-lg text-brand-navy mt-1 break-all group-hover:text-brand-red">vibedaily2026@gmail.com</strong><span class="block text-xs text-stone-500 mt-1">ส่งรายละเอียดหรือเอกสารประกอบได้</span></span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto mt-4">
+          <div class="rounded-2xl border border-stone-200 p-5">
+            <div class="flex items-center gap-2 text-brand-red font-extrabold"><span aria-hidden="true">▣</span> ฝ่ายโฆษณาและประชาสัมพันธ์</div>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">ติดต่อสอบถามพื้นที่โฆษณา การประชาสัมพันธ์สินค้าและบริการ รวมถึงข้อเสนอความร่วมมือทางธุรกิจ</p>
+          </div>
+          <div class="rounded-2xl border border-stone-200 p-5">
+            <div class="flex items-center gap-2 text-brand-red font-extrabold"><span aria-hidden="true">▤</span> กองบรรณาธิการ</div>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">ติดต่อเชิญร่วมทำข่าว ส่งข่าวประชาสัมพันธ์ แจ้งหมายข่าว หรือประสานงานกิจกรรมและแถลงข่าว</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="bg-brand-navy text-gray-300 border-t border-white/10 mt-12">
       <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
         <div class="md:col-span-5 space-y-3">
@@ -276,6 +322,11 @@
           <div class="pt-1">
             <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5" data-i18n="followUs">ติดตาม VIBE DAILY ได้ทุกช่องทาง</p>
             <div id="footer-social-links" class="flex flex-wrap items-center gap-2.5"></div>
+          </div>
+          <div class="pt-2 space-y-1.5 text-xs text-gray-300">
+            <p class="font-bold text-white">ติดต่อกองบรรณาธิการและฝ่ายโฆษณา</p>
+            <a href="tel:+66640396490" class="inline-flex items-center gap-2 hover:text-white"><span aria-hidden="true">☎</span> 064-039-6490</a>
+            <a href="mailto:vibedaily2026@gmail.com" class="flex items-center gap-2 hover:text-white break-all"><span aria-hidden="true">✉</span> vibedaily2026@gmail.com</a>
           </div>
         </div>
 
@@ -382,6 +433,7 @@
           <button id="cms-tab-btn-manage" onclick="switchCmsTab('manage')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg text-gray-600 hover:text-brand-navy">✎ แก้ไข/ลบข่าว</button>
           <button id="cms-tab-btn-youtube" onclick="switchCmsTab('youtube')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg text-gray-600 hover:text-brand-navy">+ เพิ่มคลิป YouTube</button>
           <button id="cms-tab-btn-banner" onclick="switchCmsTab('banner')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg text-gray-600 hover:text-brand-navy">จัดการแบนเนอร์ & ป๊อปอัพ</button>
+          <button id="cms-tab-btn-social" onclick="switchCmsTab('social')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg text-gray-600 hover:text-brand-navy">ตั้งค่า Social Media</button>
           <button type="button" onclick="handleCmsLogout()" class="ml-auto px-3 py-2 text-xs font-bold text-gray-500 hover:text-brand-red whitespace-nowrap">ออกจากระบบ</button>
         </div>
 
@@ -510,7 +562,6 @@
                 <button type="button" onclick="saveEditedArticle()" class="px-4 py-1.5 text-xs font-bold text-white bg-brand-navy rounded-xl hover:bg-brand-red">บันทึกการแก้ไข</button>
               </div>
             </div>
-
             <div id="cms-article-manage-list" class="max-h-80 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl"></div>
           </div>
 
@@ -570,6 +621,19 @@
               <button type="button" onclick="showWelcomePopupNow()" class="px-4 py-2 text-xs font-bold text-brand-navy bg-gray-200 rounded-xl hover:bg-gray-300">ทดสอบเปิดป๊อปอัพ</button>
               <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-brand-red rounded-xl hover:bg-brand-redDark shadow">บันทึกการตั้งค่า</button>
             </div>
+          </form>
+
+          <form id="cms-form-social" onsubmit="handleSocialSettingsSubmit(event)" class="hidden space-y-4">
+            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+              <div><h4 class="text-sm font-extrabold text-brand-navy">เชื่อมต่อช่องทาง Social Media</h4><p class="text-xs text-gray-500">ลิงก์ชุดนี้จะแสดงทั้งส่วนหัวและท้ายเว็บไซต์ แก้ไขได้จากหน้านี้โดยไม่ต้องแก้โค้ด</p></div>
+              <label class="block text-xs font-bold text-gray-700">Facebook</label><input id="cms-social-facebook" type="url" placeholder="https://www.facebook.com/yourpage" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
+              <label class="block text-xs font-bold text-gray-700">YouTube</label><input id="cms-social-youtube" type="url" placeholder="https://www.youtube.com/@yourchannel" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
+              <label class="block text-xs font-bold text-gray-700">TikTok</label><input id="cms-social-tiktok" type="url" placeholder="https://www.tiktok.com/@youraccount" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
+              <label class="block text-xs font-bold text-gray-700">Instagram</label><input id="cms-social-instagram" type="url" placeholder="https://www.instagram.com/youraccount/" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
+              <label class="block text-xs font-bold text-gray-700">X</label><input id="cms-social-x" type="url" placeholder="https://x.com/youraccount" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
+              <p class="text-[11px] text-gray-500">เว้นช่องว่างหากไม่ต้องการแสดงไอคอนช่องทางนั้น และใช้ลิงก์ที่ขึ้นต้นด้วย https://</p>
+            </div>
+            <div class="flex justify-end"><button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-brand-red rounded-xl hover:bg-brand-redDark shadow">บันทึกลิงก์ Social Media</button></div>
           </form>
         </div>
       </div>
@@ -1050,6 +1114,7 @@
         document.getElementById('cms-popup-title').value=appState.popupConfig.title;
         document.getElementById('cms-popup-desc').value=appState.popupConfig.desc;
         document.getElementById('cms-popup-img').value=appState.popupConfig.img;
+        ['facebook','youtube','tiktok','instagram','x'].forEach((key)=>{const input=document.getElementById('cms-social-'+key);if(input)input.value=appState.socialLinks[key]||'';});
         renderCmsArticleManagerList();
       }
       async function handleCmsLogin(event) {
@@ -1161,11 +1226,12 @@
       ];
 
       const SOCIAL_CHANNELS = [
-        { name: 'Facebook', url: 'https://facebook.com/vibedailyofficial', svg: '<path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>' },
-        { name: 'YouTube', url: 'https://youtube.com/@vibedailyofficial', svg: '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>' },
-        { name: 'TikTok', url: 'https://tiktok.com/@vibedailyofficial', svg: '<path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>' },
-        { name: 'Instagram', url: 'https://instagram.com/vibedailyofficial', svg: '<path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>' },
-        { name: 'X', url: 'https://x.com/vibedailynews', svg: '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>' }
+        { key:'facebook', name: 'Facebook', url: 'https://www.facebook.com/vibedaily2026', svg: '<path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>' },
+        { key:'youtube', name: 'YouTube', url: 'https://www.youtube.com/@vibedaily2026', svg: '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>' },
+        { key:'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@vibe.daily2026', svg: '<path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>' },
+        { key:'instagram', name: 'Instagram', url: 'https://www.instagram.com/vibe.daily2026/', svg: '<path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>' },
+        { key:'x', name: 'X', url: 'https://x.com/vibedaily2026', svg: '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>' },
+        { key:'email', name: 'Email', url: 'mailto:vibedaily2026@gmail.com', svg: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' }
       ];
 
       const CATEGORY_PHOTOS = {
@@ -1337,6 +1403,13 @@
           midSub: 'อัปเดตเทรนด์ธุรกิจ นวัตกรรม และบทวิเคราะห์เจาะลึกสำหรับผู้นำยุคใหม่ (จัดการแบนเนอร์ได้ในหลังบ้าน CMS)',
           midImg: ''
         },
+        socialLinks: {
+          facebook:'https://www.facebook.com/vibedaily2026',
+          youtube:'https://www.youtube.com/@vibedaily2026',
+          tiktok:'https://www.tiktok.com/@vibe.daily2026',
+          instagram:'https://www.instagram.com/vibe.daily2026/',
+          x:'https://x.com/vibedaily2026'
+        },
         popupConfig: {
           enabled: true,
           title: 'ยินดีต้อนรับสู่ VIBE DAILY',
@@ -1349,8 +1422,8 @@
         th: {
           liveEdition: 'ฉบับออนไลน์สด',
           cmsButton: 'หลังบ้าน CMS',
-          tagline: 'ก้าวทันทุกกระแสโลก • เจาะลึกทุกมิติข่าว',
-          breakingBadge: 'ข่าวด่วน',
+          tagline: 'ข่าววันนี้ เพื่อโลกวันพรุ่งนี้',
+          breakingBadge: 'ข่าวเด่น',
           clearSearch: 'ล้างการค้นหา ✕',
           topStoriesTitle: 'ประเด็นร้อนประจำวัน',
           adSlotLabel: 'VIBE DAILY MEDIA & PARTNER',
@@ -1369,8 +1442,8 @@
         en: {
           liveEdition: 'LIVE EDITION',
           cmsButton: 'CMS Admin',
-          tagline: 'Ahead of Every Global Pulse • In-Depth Journalism',
-          breakingBadge: 'BREAKING',
+          tagline: "Today's News. Tomorrow's World.",
+          breakingBadge: 'TOP STORIES',
           clearSearch: 'Clear Search ✕',
           topStoriesTitle: 'TOP HEADLINES TODAY',
           adSlotLabel: 'VIBE DAILY MEDIA & PARTNER',
@@ -1434,11 +1507,14 @@
       function renderSocialIcons(targetId, sizeClass) {
         const container = document.getElementById(targetId);
         if (!container) return;
-        container.innerHTML = SOCIAL_CHANNELS.map((ch) => `
-          <a href="${ch.url}" target="_blank" rel="noopener noreferrer" title="${ch.name}" class="w-7 h-7 rounded-full bg-white/10 hover:bg-brand-red text-white flex items-center justify-center transition">
+        const links = SOCIAL_CHANNELS.map((ch) => ({...ch,url:ch.key==='email'?ch.url:(appState.socialLinks[ch.key]||'')}))
+          .filter((ch) => { try { const u=new URL(ch.url); return (u.protocol==='https:' && !!u.hostname) || (ch.key==='email' && u.protocol==='mailto:' && u.pathname==='vibedaily2026@gmail.com'); } catch (_) { return false; } });
+        container.innerHTML = links.map((ch) => `
+          <a href="${ch.url}" target="_blank" rel="noopener noreferrer" aria-label="ติดตาม VIBE DAILY บน ${ch.name}" title="${ch.name}" class="w-7 h-7 rounded-full bg-white/10 hover:bg-brand-red text-white flex items-center justify-center transition">
             <svg class="${sizeClass} fill-current" viewBox="0 0 24 24">${ch.svg}</svg>
           </a>
         `).join('');
+        container.classList.toggle('hidden', !links.length);
       }
 
       function renderTopNav() {
@@ -1455,7 +1531,13 @@
               ${item.label}
             </button>
           </li>`;
-        }).join('');
+        }).join('') + `
+          <li class="ml-auto">
+            <a href="#contact-section" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-amber-300 hover:bg-white/10 hover:text-white transition font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l9 6 9-6M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+              ${appState.lang === 'th' ? 'ติดต่อเรา' : 'Contact Us'}
+            </a>
+          </li>`;
       }
 
       function selectCategoryFilter(catId) {
@@ -1612,7 +1694,7 @@
           document.getElementById('category-ad-banner')?.insertAdjacentElement('afterend',page);
         }
         const articles=appState.articles.filter(a=>getArticleCategoryIds(a).some(id=>id!=='politics'&&(id===categoryId||desk[2].includes(id)))).sort((a,b)=>new Date(b.publishedAt||b.time||0)-new Date(a.publishedAt||a.time||0));
-        const previousCount=['energy-transport','automotive','society-quality','crime','smart-smes'].includes(categoryId)?5:4;
+        const previousCount = 5;
         const archived=articles.slice(previousCount);
         const pageSize=12;
         const totalPages=Math.max(1,Math.ceil(archived.length/pageSize));
@@ -1679,7 +1761,7 @@
             .filter(a => getArticleCategoryIds(a).some(id => id !== 'politics' && (id === desk.id || desk.source.includes(id))))
             .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0));
           const featured = articles[0];
-          const previousCount = ['energy-transport','automotive','society-quality','crime','smart-smes'].includes(desk.id) ? 4 : 3;
+          const previousCount = 4;
           const secondary = articles.slice(1,1+previousCount);
           const archived = articles.slice(1+previousCount);
           const featuredCard = featured ? `
@@ -1694,8 +1776,9 @@
                 <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400"><span>${featured.author}</span><span>${featured.time}</span></div>
               </div>
             </article>` : '';
+          const compactPreviousRow = ['technology-ai','business','health','public-relations','agriculture','entertainment'].includes(desk.id);
           const renderPreviousCard = (art,index)=>`
-            <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-lg overflow-hidden border border-stone-200 hover:shadow-sm transition flex gap-3 p-2">
+            <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-lg overflow-hidden border border-stone-200 hover:shadow-sm transition flex gap-3 p-2 min-w-0">
               <div class="w-24 sm:w-28 h-20 sm:h-24 shrink-0 overflow-hidden rounded bg-stone-100">
                 <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               </div>
@@ -1732,7 +1815,7 @@
               : desk.id === 'crime'
                 ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:col-span-5 items-stretch"><div class="lg:col-span-2 min-w-0 space-y-4">${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${secondaryCards}</div>${archiveSection}` : ''}</div><aside class="lg:col-span-1 min-w-0 grid grid-rows-2 gap-4"><div class="min-h-[190px] h-full">${videoMarkupCrime()}</div><div class="min-h-[190px] h-full">${sponsoredPartnerMarkup('crime')}</div></aside></div>`
                 : wideDesk
-                ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
+                ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid ${compactPreviousRow?'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4':'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'} gap-2">${secondaryCards}${archiveSection}</div>` : ''}`
                 : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
           return `
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0 ${wideDesk?'lg:col-span-2':''}">
@@ -1831,20 +1914,52 @@
       }
 
       function openArticleModal(id) {
-        const art=appState.articles.find((a)=>a.id===id); if(!art) return;
-        const cat=getCategoryObj(art.categoryId);
-        document.getElementById('modal-article-img').src=art.image || FALLBACK_IMAGE;
-        document.getElementById('modal-article-category').textContent=appState.lang==='th'?cat.th:cat.en;
-        document.getElementById('modal-article-author').textContent=art.author || 'กองบรรณาธิการ VIBE DAILY';
-        document.getElementById('modal-article-time').textContent=art.time || '';
-        document.getElementById('modal-article-title').textContent=getArticleTitle(art);
-        const body=appState.lang==='th'?(art.contentTh || art.summaryTh || ''):(art.contentEn || art.contentTh || art.summaryEn || art.summaryTh || '');
-        const html=/<\/?[a-z][\s\S]*>/i.test(String(body))?sanitizeArticleHtml(body):plainTextToArticleHtml(body);
-        document.getElementById('modal-article-content').innerHTML=html || '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>';
-        document.getElementById('article-reader-modal').classList.remove('hidden');
+        const articleUrl = new URL(window.location.href);
+        articleUrl.search = '';
+        articleUrl.searchParams.set('article', String(id));
+        articleUrl.searchParams.set('lang', appState.lang || 'th');
+        window.open(articleUrl.toString(), '_blank');
+      }
+
+      function renderStandaloneArticlePage() {
+        const params = new URLSearchParams(window.location.search);
+        const articleId = params.get('article');
+        if (!articleId) return false;
+        const article = appState.articles.find((item) => String(item.id) === String(articleId));
+        const reader = document.getElementById('article-reader-modal');
+        document.body.classList.add('article-reader-page');
+        reader.classList.remove('hidden');
+        document.documentElement.lang = appState.lang;
+        if (!article) {
+          document.title = appState.lang === 'th' ? 'ไม่พบข่าว | VIBE DAILY' : 'Article not found | VIBE DAILY';
+          document.getElementById('modal-article-title').textContent = appState.lang === 'th' ? 'ไม่พบข่าวที่ต้องการ' : 'Article not found';
+          document.getElementById('modal-article-content').innerHTML = appState.lang === 'th'
+            ? '<p>ข่าวนี้อาจถูกย้ายหรือลบออกจากระบบแล้ว</p>'
+            : '<p>This article may have been moved or removed.</p>';
+          return true;
+        }
+        const category = getCategoryObj(article.categoryId);
+        document.title = getArticleTitle(article) + ' | VIBE DAILY';
+        document.getElementById('modal-article-img').src = article.image || FALLBACK_IMAGE;
+        document.getElementById('modal-article-category').textContent = appState.lang === 'th' ? category.th : category.en;
+        document.getElementById('modal-article-author').textContent = article.author || 'VIBE DAILY Newsroom';
+        document.getElementById('modal-article-time').textContent = article.time || '';
+        document.getElementById('modal-article-title').textContent = getArticleTitle(article);
+        const body = appState.lang === 'th'
+          ? (article.contentTh || article.summaryTh || '')
+          : (article.contentEn || article.contentTh || article.summaryEn || article.summaryTh || '');
+        const html = /<\/?[a-z][\s\S]*>/i.test(String(body)) ? sanitizeArticleHtml(body) : plainTextToArticleHtml(body);
+        document.getElementById('modal-article-content').innerHTML = html || (appState.lang === 'th'
+          ? '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>'
+          : '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>');
+        return true;
       }
 
       function closeArticleModal() {
+        if (document.body.classList.contains('article-reader-page')) {
+          window.close();
+          return;
+        }
         document.getElementById('article-reader-modal').classList.add('hidden');
       }
 
@@ -1862,7 +1977,7 @@
       }
 
       function switchCmsTab(tab) {
-        const tabs = ['news', 'manage', 'youtube', 'banner'];
+        const tabs = ['news', 'manage', 'youtube', 'banner', 'social'];
         tabs.forEach((t) => {
           const formEl = document.getElementById(`cms-form-${t}`);
           const btnEl = document.getElementById(`cms-tab-btn-${t}`);
@@ -1876,7 +1991,6 @@
         if (tab === 'manage') renderCmsArticleManagerList();
         if (tab === 'youtube') renderCmsVideoManagerList();
       }
-
       function renderCmsArticleManagerList() {
         const listEl = document.getElementById('cms-article-manage-list');
         const countEl = document.getElementById('cms-manage-count');
@@ -2074,6 +2188,30 @@
         try{await saveHomepagePresentationSettings();applyBannerAndPopupUI();closeCmsModal();}catch(error){console.error('Banner settings save failed',error);alert('บันทึกการตั้งค่าแบนเนอร์ไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบสิทธิ์ CMS'));}
       }
 
+      async function handleSocialSettingsSubmit(event) {
+        event.preventDefault();
+        const keys=['facebook','youtube','tiktok','instagram','x'];
+        const next={};
+        for(const key of keys){
+          const value=document.getElementById('cms-social-'+key).value.trim();
+          if(value){let url;try{url=new URL(value);}catch(_){alert('ลิงก์ '+key+' ไม่ถูกต้อง');return;}if(url.protocol!=='https:'){alert('ลิงก์ '+key+' ต้องขึ้นต้นด้วย https://');return;}next[key]=url.href;}else next[key]='';
+        }
+        try {
+          const {error}=await supabaseClient.from('site_settings').upsert({key:'social_links',value:next,updated_at:new Date().toISOString()},{onConflict:'key'});
+          if(error) throw error;
+          appState.socialLinks=next;
+          renderSocialIcons('header-social-links','w-3.5 h-3.5');
+          renderSocialIcons('footer-social-links','w-4 h-4');
+          alert('บันทึกลิงก์ Social Media เรียบร้อยแล้ว ทั้งส่วนหัวและท้ายเว็บไซต์');
+        } catch(error) { console.error('Social settings save failed',error); alert('บันทึกลิงก์ Social Media ไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบสิทธิ์ CMS')); }
+      }
+
+      async function loadSocialSettings(){
+        const {data,error}=await supabaseClient.from('site_settings').select('value').eq('key','social_links').maybeSingle();
+        if(error){console.warn('Social settings unavailable; using configured defaults',error);return;}
+        if(data?.value && typeof data.value==='object') appState.socialLinks={...appState.socialLinks,...data.value};
+      }
+
       async function saveHomepagePresentationSettings(){const value={banners:appState.banners,popupConfig:appState.popupConfig};const {error}=await supabaseClient.from('site_settings').upsert({key:'homepage_banners',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error)throw error;}
       async function loadHomepagePresentationSettings(){const {data,error}=await supabaseClient.from('site_settings').select('value').eq('key','homepage_banners').maybeSingle();if(error){console.warn('Homepage presentation settings unavailable',error);return;}if(data?.value){if(data.value.banners)appState.banners={...appState.banners,...data.value.banners};if(data.value.popupConfig)appState.popupConfig={...appState.popupConfig,...data.value.popupConfig};}applyBannerAndPopupUI();}
       async function handleBannerImageUpload(event,field){const file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>8*1024*1024){alert('เลือกไฟล์ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB');return;}if(!cmsSession?.user?.id){alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลด');return;}const inputId=field==='topbar'?'cms-topbar-img':field==='mid'?'cms-mid-img':'cms-popup-img';const path='banners/'+field+'/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();try{const {error}=await supabaseClient.storage.from('article-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;const url=supabaseClient.storage.from('article-media').getPublicUrl(path).data.publicUrl;document.getElementById(inputId).value=url;if(field==='topbar')appState.banners.topbarImg=url;if(field==='mid')appState.banners.midImg=url;if(field==='popup')appState.popupConfig.img=url;alert('อัปโหลดรูปภาพแล้ว กด “บันทึกการตั้งค่า” เพื่อเผยแพร่');}catch(error){console.error('Banner image upload failed',error);alert('อัปโหลดรูปภาพไม่สำเร็จ: '+(error.message||'กรุณาลองใหม่'));}}
@@ -2153,19 +2291,24 @@
       }
 
       async function initApp() {
+        const requestedLang = new URLSearchParams(window.location.search).get('lang');
+        if (requestedLang === 'en' || requestedLang === 'th') appState.lang = requestedLang;
         updateDateAndCounter();
         refreshVisitorStats();
         const initialArticles = buildInitialArticles();
         const [remoteArticles,remoteVideos] = await Promise.all([
           fetchArticlesFromSupabase().catch(error=>{console.error(error);return null;}),
           fetchVideosFromSupabase().catch(error=>{console.error(error);return null;}),
-          loadHomepagePresentationSettings().catch(error=>{console.error(error);return null;})
+          loadHomepagePresentationSettings().catch(error=>{console.error(error);return null;}),
+          loadSocialSettings().catch(error=>{console.error(error);return null;})
         ]);
         appState.articles = Array.isArray(remoteArticles)
           ? [...remoteArticles, ...initialArticles]
           : initialArticles;
         if(Array.isArray(remoteVideos)) appState.videos=[...remoteVideos,...INITIAL_VIDEOS];
         applyBannerAndPopupUI();
+
+        if (renderStandaloneArticlePage()) return;
 
         renderSocialIcons('header-social-links', 'w-3.5 h-3.5');
         renderSocialIcons('footer-social-links', 'w-4 h-4');
