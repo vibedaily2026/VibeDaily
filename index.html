@@ -1081,6 +1081,7 @@
         { id:'environment', th:'สิ่งแวดล้อม', en:'Environment', color:'bg-green-700' },
         { id:'crime', th:'อาชญากรรม', en:'Crime', color:'bg-zinc-800' },
         { id:'energy-transport', th:'พลังงาน-ขนส่ง', en:'Energy & Transport', color:'bg-slate-700' },
+        { id:'automotive', th:'ยานยนต์', en:'AUTOMOTIVE', color:'bg-red-800' },
         { id:'society-quality', th:'สังคม-คุณภาพชีวิต', en:'Society & Quality of Life', color:'bg-teal-700' },
         { id:'education', th:'การศึกษา', en:'Education', color:'bg-violet-700' },
         { id:'business', th:'ข่าวธุรกิจ', en:'Business', color:'bg-stone-800' },
@@ -1372,7 +1373,7 @@
         const nav = document.getElementById('main-category-nav');
         if (!nav) return;
         const allLabel = UI_TEXT[appState.lang].allNews;
-        const topNavCategoryIds = ['economy-finance','world','technology-ai','environment','education','energy-transport','society-quality','crime'];
+        const topNavCategoryIds = ['economy-finance','world','technology-ai','environment','education','energy-transport','automotive','society-quality','crime'];
         const visibleTopCategories = topNavCategoryIds.map((id) => CATEGORIES.find((c) => c.id === id)).filter(Boolean);
         const items = [{ id: 'all', label: allLabel }, ...visibleTopCategories.map((c) => ({ id: c.id, label: appState.lang === 'th' ? c.th : c.en }))];
         nav.innerHTML = items.map((item) => {
@@ -1516,6 +1517,7 @@
           { id:'environment', title:'สิ่งแวดล้อม', en:'ENVIRONMENT', source:['environment'], group:'CORE DESKS' },
           { id:'education', title:'การศึกษา', en:'EDUCATION', source:[], group:'CORE DESKS' },
           { id:'energy-transport', title:'พลังงาน-ขนส่ง', en:'ENERGY & TRANSPORT', source:[], group:'CORE DESKS' },
+          { id:'automotive', title:'ยานยนต์', en:'AUTOMOTIVE', source:[], group:'CORE DESKS' },
           { id:'society-quality', title:'สังคม-คุณภาพชีวิต', en:'SOCIETY & QUALITY OF LIFE', source:[], group:'CORE DESKS' },
           { id:'crime', title:'อาชญากรรม', en:'CRIME', source:['crime'], group:'CORE DESKS' },
           { id:'business', title:'ข่าวธุรกิจ', en:'BUSINESS', source:[], group:'CORE DESKS' },
@@ -1530,12 +1532,12 @@
           { id:'sports', title:'กีฬา', en:'SPORTS', source:['sports'], group:'VARIETY' }
         ];
         const groups = [
-          { id:'core', title:'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน', en:'CORE DESKS', subtitle:'อัปเดตข่าวเศรษฐกิจ ต่างประเทศ วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม พลังงาน และสังคม', desks:desks.filter(d=>d.group==='CORE DESKS') },
+          { id:'core', title:'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน', en:'CORE DESKS', subtitle:'อัปเดตข่าวเศรษฐกิจ ต่างประเทศ วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม พลังงาน ยานยนต์ และสังคม', desks:desks.filter(d=>d.group==='CORE DESKS') },
           { id:'agriculture', title:'เกษตรยุคใหม่ & นวัตกรรมเกษตรไทย', en:'SMART AGRICULTURE', subtitle:'เกาะติดเทคโนโลยี Smart Farming เกษตรอินทรีย์ ราคาพืชผล และตลาดส่งออกเกษตรมูลค่าสูง', desks:desks.filter(d=>d.group==='AGRICULTURE') },
           { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
           { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
         ];
-        const sponsoredPartnerMarkup = (placement='sidebar') => `<a href="mailto:advertise@vibedaily.com?subject=VIBE%20DAILY%20Sponsored%20Partner" class="${placement==='bottom'?'w-full min-h-[120px]':'w-full max-w-[300px] min-h-[250px]'} rounded-2xl overflow-hidden relative flex flex-col justify-between p-5 sm:p-6 text-white shadow-lg border border-white/20 bg-gradient-to-br from-fuchsia-700 via-violet-700 to-orange-500 hover:brightness-105 transition"><div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-amber-300/25 blur-2xl"></div><div class="relative flex items-center justify-between gap-2 text-[10px] sm:text-xs font-black tracking-[.16em]"><span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur">SPONSORED PARTNER</span><span class="text-white/90">${placement==='bottom'?'VIBE DAILY PARTNER':'300 × 250'}</span></div><div class="relative py-4"><h4 class="text-xl sm:text-2xl font-black leading-tight">พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์</h4><p class="text-xs sm:text-sm text-white/90 mt-2 leading-relaxed">พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY</p></div><div class="relative flex items-center justify-between gap-2 text-[10px] font-bold"><span class="tracking-widest">ADVERTISEMENT</span><span class="rounded-full bg-white text-violet-800 px-3 py-1.5">ร่วมเป็นพาร์ตเนอร์ ↗</span></div></a>`;
+        const sponsoredPartnerMarkup = (placement='sidebar') => `<a href="mailto:advertise@vibedaily.com?subject=VIBE%20DAILY%20Sponsored%20Partner" class="${placement==='bottom'?'w-full min-h-[120px]':placement==='automotive'?'w-full max-w-none min-h-[250px]':'w-full max-w-[300px] min-h-[250px]'} rounded-2xl overflow-hidden relative flex flex-col justify-between p-5 sm:p-6 text-white shadow-lg border border-white/20 bg-gradient-to-br from-fuchsia-700 via-violet-700 to-orange-500 hover:brightness-105 transition"><div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-amber-300/25 blur-2xl"></div><div class="relative flex items-center justify-between gap-2 text-[10px] sm:text-xs font-black tracking-[.16em]"><span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur">SPONSORED PARTNER</span><span class="text-white/90">${placement==='bottom'?'VIBE DAILY PARTNER':'300 × 250'}</span></div><div class="relative py-4"><h4 class="text-xl sm:text-2xl font-black leading-tight">พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์</h4><p class="text-xs sm:text-sm text-white/90 mt-2 leading-relaxed">พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY</p></div><div class="relative flex items-center justify-between gap-2 text-[10px] font-bold"><span class="tracking-widest">ADVERTISEMENT</span><span class="rounded-full bg-white text-violet-800 px-3 py-1.5">ร่วมเป็นพาร์ตเนอร์ ↗</span></div></a>`;
         const videoMarkupCrime = () => `<div class="rounded-2xl bg-brand-navy text-white p-4 sm:p-5 space-y-3"><div class="flex items-center justify-between gap-2"><div><h4 class="font-extrabold">วิดีโอข่าว</h4><p class="text-[10px] text-gray-400">YOUTUBE & VIBE DAILY VIDEO</p></div><a href="https://youtube.com/@vibedailyofficial" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-red-300">ช่อง YouTube ↗</a></div><div id="crime-video-player" class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center text-xs text-gray-400">ยังไม่มีวิดีโอข่าว</div><h5 id="crime-video-title" class="text-xs font-bold text-white">วิดีโอข่าวล่าสุด</h5><div id="crime-videos-grid" class="space-y-2 max-h-56 overflow-y-auto"></div></div>`;
         const renderDesk = (desk) => {
           const articles = appState.articles
@@ -1577,12 +1579,14 @@
               </button>
             </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
-          const wideDesk = ['crime','smart-smes','entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id);
+          const wideDesk = ['crime','smart-smes','automotive','entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id);
           const deskContent = desk.id === 'crime'
             ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:col-span-5 items-start"><div class="lg:col-span-2 min-w-0 space-y-4">${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${secondaryCards}</div>${archiveSection}` : ''}</div><aside class="lg:col-span-1 min-w-0">${videoMarkupCrime()}</aside></div>`
             : desk.id === 'smart-smes'
               ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:col-span-5 items-start"><div class="lg:col-span-2 min-w-0 space-y-4">${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${secondaryCards}</div>${archiveSection}` : ''}</div><aside class="lg:col-span-1 flex justify-center">${sponsoredPartnerMarkup('smart-smes')}</aside></div>`
-              : wideDesk
+              : desk.id === 'automotive'
+                ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:col-span-5 items-start"><div class="lg:col-span-2 min-w-0 space-y-4">${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${secondaryCards}</div>${archiveSection}` : ''}</div><aside class="lg:col-span-1 flex justify-center">${sponsoredPartnerMarkup('automotive')}</aside></div>`
+                : wideDesk
                 ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
                 : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
           return `
