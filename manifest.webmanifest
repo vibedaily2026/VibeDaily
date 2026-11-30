@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "VIBE DAILY — Today's News. Tomorrow's World.",
+  "short_name": "VIBE DAILY",
+  "description": "ข่าววันนี้ เพื่อโลกวันพรุ่งนี้",
+  "lang": "th",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf9f6",
+  "theme_color": "#07152f",
+  "icons": [
+    { "src": "/icons/vibe-daily.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
