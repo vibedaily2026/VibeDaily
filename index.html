@@ -1977,6 +1977,13 @@
         const articleId = params.get('article');
         if (!articleId) return false;
         const article = appState.articles.find((item) => String(item.id) === String(articleId));
+        const shareCode = params.get('share');
+        if (article && shareCode) {
+          const shortUrl = '/n/' + encodeURIComponent(shareCode) + '?lang=' + (appState.lang || 'th');
+          if (window.location.pathname !== '/n/' + encodeURIComponent(shareCode)) {
+            window.history.replaceState({}, '', shortUrl);
+          }
+        }
         const reader = document.getElementById('article-reader-modal');
         document.body.classList.add('article-reader-page');
         reader.classList.remove('hidden');
