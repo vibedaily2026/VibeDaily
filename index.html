@@ -114,6 +114,22 @@
         header .font-editorial { font-size:1.85rem; }
         #hero-news-section { gap:1rem; }
       }
+      body.article-reader-page { background:#f5f5f4 !important; }
+      body.article-reader-page > :not(#article-reader-modal) { display:none !important; }
+      body.article-reader-page #article-reader-modal {
+        display:block !important; position:static !important; inset:auto !important;
+        min-height:100vh; overflow:visible !important; padding:24px 16px !important;
+        background:#f5f5f4 !important; backdrop-filter:none !important;
+      }
+      body.article-reader-page #article-reader-modal > div {
+        max-width:860px; margin:0 auto; border-radius:18px;
+        box-shadow:0 12px 40px rgba(20,20,19,.10);
+      }
+      body.article-reader-page #modal-article-content { overflow-wrap:anywhere; }
+      @media(max-width:640px) {
+        body.article-reader-page #article-reader-modal { padding:0 !important; }
+        body.article-reader-page #article-reader-modal > div { border-radius:0; margin:0 auto; min-height:100vh; }
+      }
     </style>
   </head>
   <body class="antialiased selection:bg-brand-red selection:text-white">
@@ -335,6 +351,7 @@
             <span id="modal-article-time">วันนี้</span>
           </div>
           <h1 id="modal-article-title" class="text-2xl sm:text-3xl font-extrabold text-brand-navy leading-snug">หัวข้อข่าว</h1>
+          <p id="modal-article-summary" class="text-base sm:text-lg text-gray-600 leading-relaxed"></p>
           <div id="modal-article-content" class="article-body text-base sm:text-lg text-gray-700 leading-relaxed space-y-4"></div>
           <div class="pt-4 border-t border-gray-200 flex items-center justify-between">
             <span class="text-xs text-gray-400">VIBE DAILY • Verified Newsroom</span>
@@ -1831,20 +1848,58 @@
       }
 
       function openArticleModal(id) {
-        const art=appState.articles.find((a)=>a.id===id); if(!art) return;
-        const cat=getCategoryObj(art.categoryId);
-        document.getElementById('modal-article-img').src=art.image || FALLBACK_IMAGE;
-        document.getElementById('modal-article-category').textContent=appState.lang==='th'?cat.th:cat.en;
-        document.getElementById('modal-article-author').textContent=art.author || 'กองบรรณาธิการ VIBE DAILY';
-        document.getElementById('modal-article-time').textContent=art.time || '';
-        document.getElementById('modal-article-title').textContent=getArticleTitle(art);
-        const body=appState.lang==='th'?(art.contentTh || art.summaryTh || ''):(art.contentEn || art.contentTh || art.summaryEn || art.summaryTh || '');
-        const html=/<\/?[a-z][\s\S]*>/i.test(String(body))?sanitizeArticleHtml(body):plainTextToArticleHtml(body);
-        document.getElementById('modal-article-content').innerHTML=html || '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>';
-        document.getElementById('article-reader-modal').classList.remove('hidden');
+        const articleUrl = new URL(window.location.href);
+        articleUrl.search = '';
+        articleUrl.searchParams.set('article', String(id));
+        articleUrl.searchParams.set('lang', appState.lang || 'th');
+        window.open(articleUrl.toString(), '_blank');
+      }
+
+      function renderStandaloneArticlePage() {
+        const params = new URLSearchParams(window.location.search);
+        const articleId = params.get('article');
+        if (!articleId) return false;
+        const article = appState.articles.find((item) => String(item.id) === String(articleId));
+        const reader = document.getElementById('article-reader-modal');
+        document.body.classList.add('article-reader-page');
+        reader.classList.remove('hidden');
+        document.documentElement.lang = appState.lang;
+        if (!article) {
+          document.title = appState.lang === 'th' ? 'ไม่พบข่าว | VIBE DAILY' : 'Article not found | VIBE DAILY';
+          document.getElementById('modal-article-title').textContent = appState.lang === 'th' ? 'ไม่พบข่าวที่ต้องการ' : 'Article not found';
+          document.getElementById('modal-article-content').innerHTML = appState.lang === 'th'
+            ? '<p>ข่าวนี้อาจถูกย้ายหรือลบออกจากระบบแล้ว</p>'
+            : '<p>This article may have been moved or removed.</p>';
+          return true;
+        }
+        const category = getCategoryObj(article.categoryId);
+        document.title = getArticleTitle(article) + ' | VIBE DAILY';
+        document.getElementById('modal-article-img').src = article.image || FALLBACK_IMAGE;
+        document.getElementById('modal-article-category').textContent = appState.lang === 'th' ? category.th : category.en;
+        document.getElementById('modal-article-author').textContent = article.author || 'VIBE DAILY Newsroom';
+        document.getElementById('modal-article-time').textContent = article.time || '';
+        document.getElementById('modal-article-title').textContent = getArticleTitle(article);
+        const summary = appState.lang === 'th' ? (article.summaryTh || '') : (article.summaryEn || '');
+        const summaryEl = document.getElementById('modal-article-summary');
+        if (summaryEl) {
+          summaryEl.textContent = summary;
+          summaryEl.classList.toggle('hidden', !summary);
+        }
+        const body = appState.lang === 'th'
+          ? (article.contentTh || article.summaryTh || '')
+          : (article.contentEn || article.summaryEn || '');
+        const html = /<\/?[a-z][\s\S]*>/i.test(String(body)) ? sanitizeArticleHtml(body) : plainTextToArticleHtml(body);
+        document.getElementById('modal-article-content').innerHTML = html || (appState.lang === 'th'
+          ? '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>'
+          : '<p>Full article content is not available in English yet.</p>');
+        return true;
       }
 
       function closeArticleModal() {
+        if (document.body.classList.contains('article-reader-page')) {
+          window.close();
+          return;
+        }
         document.getElementById('article-reader-modal').classList.add('hidden');
       }
 
@@ -2153,6 +2208,8 @@
       }
 
       async function initApp() {
+        const requestedLang = new URLSearchParams(window.location.search).get('lang');
+        if (requestedLang === 'en' || requestedLang === 'th') appState.lang = requestedLang;
         updateDateAndCounter();
         refreshVisitorStats();
         const initialArticles = buildInitialArticles();
@@ -2166,6 +2223,8 @@
           : initialArticles;
         if(Array.isArray(remoteVideos)) appState.videos=[...remoteVideos,...INITIAL_VIDEOS];
         applyBannerAndPopupUI();
+
+        if (renderStandaloneArticlePage()) return;
 
         renderSocialIcons('header-social-links', 'w-3.5 h-3.5');
         renderSocialIcons('footer-social-links', 'w-4 h-4');
