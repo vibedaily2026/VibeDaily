@@ -58,11 +58,13 @@ module.exports = async function handler(req, res) {
     const description = plainText(lang === 'en'
       ? (article.excerpt_en || article.excerpt_th || title)
       : (article.excerpt_th || article.excerpt_en || title)) || title;
-    const image = /^https:\/\//i.test(article.cover_image_url || '')
-      ? article.cover_image_url
-      : FALLBACK_IMAGE;
     const siteUrl = 'https://' + String(req.headers.host || 'vibedaily.vercel.app').replace(/[^a-zA-Z0-9.:-]/g, '');
-    const canonical = siteUrl + '/n/' + encodeURIComponent(String(article.share_code || article.id));
+    const shareCode = String(article.share_code || article.id);
+    // Serve the cover from this site's own origin for consistent social crawler access.
+    const image = article.cover_image_url
+      ? siteUrl + '/api/og-image?id=' + encodeURIComponent(shareCode)
+      : FALLBACK_IMAGE;
+    const canonical = siteUrl + '/n/' + encodeURIComponent(shareCode);
     const readerUrl = siteUrl + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang + '&share=' + encodeURIComponent(String(article.share_code || article.id));
     const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -75,11 +77,13 @@ module.exports = async function handler(req, res) {
       '<meta property="og:description" content="' + escapeHtml(description) + '">' +
       '<meta property="og:image" content="' + escapeHtml(image) + '">' +
       '<meta property="og:image:secure_url" content="' + escapeHtml(image) + '">' +
+      '<meta property="og:image:alt" content="' + escapeHtml(title) + '">' +
       '<meta property="og:url" content="' + escapeHtml(canonical) + '">' +
       '<meta name="twitter:card" content="summary_large_image">' +
       '<meta name="twitter:title" content="' + escapeHtml(title) + '">' +
       '<meta name="twitter:description" content="' + escapeHtml(description) + '">' +
       '<meta name="twitter:image" content="' + escapeHtml(image) + '">' +
+      '<meta name="twitter:image:alt" content="' + escapeHtml(title) + '">' +
       '<style>body{font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;color:#141413}img{width:100%;height:auto;border-radius:12px}a{color:#b91c1c}</style>' +
       '</head><body><p><strong>VIBE DAILY</strong></p><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '">' +
       '<h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p>' +
