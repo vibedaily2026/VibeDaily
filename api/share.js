@@ -24,8 +24,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const query = new URLSearchParams({
-      select: 'id,title_th,title_en,excerpt_th,excerpt_en,cover_image_url,status',
-      id: 'eq.' + id,
+      select: 'id,share_code,title_th,title_en,excerpt_th,excerpt_en,cover_image_url,status',
+      or: '(share_code.eq.' + id + ',id.eq.' + id + ')',
       status: 'eq.published',
       limit: '1'
     });
@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
     const image = /^https:\/\//i.test(article.cover_image_url || '')
       ? article.cover_image_url
       : FALLBACK_IMAGE;
-    const canonical = SITE_URL + '/n/' + encodeURIComponent(String(article.id));
+    const canonical = SITE_URL + '/n/' + encodeURIComponent(String(article.share_code || article.id));
     const readerUrl = SITE_URL + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang;
     const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
