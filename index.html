@@ -387,6 +387,11 @@
           </div>
           <h1 id="modal-article-title" class="text-2xl sm:text-3xl font-extrabold text-brand-navy leading-snug">หัวข้อข่าว</h1>
           <div id="modal-article-content" class="article-body text-base sm:text-lg text-gray-700 leading-relaxed space-y-4"></div>
+          <div class="pt-5 border-t border-gray-200 space-y-4">
+            <div class="flex items-center justify-between gap-3"><div><h2 id="article-comments-heading" class="text-xl font-extrabold text-brand-navy">ความคิดเห็น</h2><p id="article-comments-count" class="text-xs text-gray-500 mt-1">0 ความคิดเห็น</p></div><button type="button" onclick="shareCurrentArticle()" class="px-3 py-2 rounded-lg border border-gray-300 text-xs font-bold text-brand-navy">↗ แชร์ข่าว</button></div>
+            <div id="article-comments-list" class="space-y-3"><p class="text-sm text-gray-500">กำลังโหลดความคิดเห็น...</p></div>
+            <div id="article-comment-auth" class="rounded-xl bg-stone-50 border border-gray-200 p-4 space-y-3"></div>
+          </div>
           <div class="pt-4 border-t border-gray-200 flex items-center justify-between">
             <span class="text-xs text-gray-400">VIBE DAILY • Verified Newsroom</span>
             <button onclick="closeArticleModal()" class="px-5 py-2 bg-brand-navy hover:bg-brand-red text-white text-sm font-bold rounded-xl transition" data-i18n="closeBtn">ปิดหน้าต่าง</button>
@@ -682,7 +687,7 @@
           const categoryIds=[...new Set((r.article_categories || []).map(link=>link.categories?.slug).filter(Boolean))];
           if(!categoryIds.length && r.categories?.slug) categoryIds.push(r.categories.slug);
           return {
-          id:String(r.id), slug:r.slug || '', isPersisted:true, categoryId:r.categories?.slug || categoryIds[0] || 'general', categoryIds,
+          id:String(r.id), shareCode:r.share_code || '', slug:r.slug || '', isPersisted:true, categoryId:r.categories?.slug || categoryIds[0] || 'general', categoryIds,
           titleTh:r.title_th || '', titleEn:r.title_en || r.title_th || '',
           summaryTh:r.excerpt_th || '', summaryEn:r.excerpt_en || r.excerpt_th || '',
           contentTh:r.content_th || '', contentEn:r.content_en || r.content_th || '',
@@ -1902,12 +1907,71 @@
       }
 
       function openArticleModal(id) {
-        const lang = appState.lang || 'th';
-        const articleUrl = new URL('/n/' + encodeURIComponent(String(id)), window.location.origin);
-        articleUrl.searchParams.set('lang', lang);
+        const article = appState.articles.find((item) => String(item.id) === String(id));
+        const code = article && article.shareCode ? article.shareCode : String(id);
+        const articleUrl = new URL('/n/' + encodeURIComponent(code), window.location.origin);
+        articleUrl.searchParams.set('lang', appState.lang || 'th');
         window.open(articleUrl.toString(), '_blank');
       }
 
+      let activeCommentArticleId = null;
+      let activeCommentUser = null;
+      let activeCommentReplyId = null;
+      let activeCommentEditId = null;
+      let activeCommentMode = 'login';
+      const commentText = (th,en) => appState.lang === 'en' ? en : th;
+      const safeCommentText = (v) => escapeArticleText(String(v || '')).replace(/'/g,'&#39;');
+      const commentName = (u) => u?.user_metadata?.display_name || u?.email?.split('@')[0] || 'VIBE DAILY Reader';
+      function renderCommentAuth() {
+        const el=document.getElementById('article-comment-auth'); if(!el) return;
+        if(activeCommentUser) {
+          el.innerHTML='<p class="text-xs text-gray-600">'+commentText('เข้าสู่ระบบในชื่อ ','Signed in as ')+'<b>'+safeCommentText(commentName(activeCommentUser))+'</b></p><textarea id="article-comment-input" rows="3" maxlength="3000" class="w-full rounded-lg border border-gray-300 p-3 text-sm" placeholder="'+commentText('เขียนความคิดเห็น...','Write a comment...')+'"></textarea><div class="flex justify-end"><button onclick="postArticleComment()" class="px-4 py-2 rounded-lg bg-brand-red text-white text-xs font-bold">'+commentText('ส่งความคิดเห็น','Post comment')+'</button></div>';
+        } else {
+          const signup=activeCommentMode==='signup';
+          el.innerHTML='<div class="flex gap-2"><button onclick="setCommentMode(\'login\')" class="text-xs font-bold">'+commentText('เข้าสู่ระบบ','Sign in')+'</button><button onclick="setCommentMode(\'signup\')" class="text-xs font-bold">'+commentText('สมัครสมาชิก','Sign up')+'</button></div><form onsubmit="submitCommentAuth(event)" class="space-y-2">'+(signup?'<input id="comment-display-name" required maxlength="80" placeholder="'+commentText('ชื่อที่แสดง','Display name')+'" class="w-full p-2 border rounded-lg text-sm">':'')+'<input id="comment-email" type="email" required autocomplete="email" placeholder="Email" class="w-full p-2 border rounded-lg text-sm"><input id="comment-password" type="password" required minlength="8" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="'+commentText('รหัสผ่าน (อย่างน้อย 8 ตัว)','Password (8+ characters)')+'" class="w-full p-2 border rounded-lg text-sm"><button class="px-4 py-2 rounded-lg bg-brand-red text-white text-xs font-bold">'+(signup?commentText('สร้างบัญชี','Create account'):commentText('เข้าสู่ระบบเพื่อแสดงความคิดเห็น','Sign in to comment'))+'</button><span id="comment-auth-message" class="text-xs text-gray-500"></span></form><p class="text-[11px] text-gray-500">'+commentText('ทุกคนอ่านได้ แต่ต้องเข้าสู่ระบบก่อนแสดงความคิดเห็น','Anyone can read; sign in to post.')+'</p>';
+        }
+      }
+      function setCommentMode(mode){activeCommentMode=mode;renderCommentAuth();}
+      async function submitCommentAuth(e){
+        e.preventDefault(); const email=document.getElementById('comment-email').value.trim(), password=document.getElementById('comment-password').value;
+        try {
+          let res;
+          if(activeCommentMode==='signup') res=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:document.getElementById('comment-display-name').value.trim()}}});
+          else res=await supabaseClient.auth.signInWithPassword({email,password});
+          if(res.error) throw res.error;
+          if(!res.data.session){document.getElementById('comment-auth-message').textContent=commentText('สมัครแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ','Account created. Verify your email before signing in.');return;}
+          await loadArticleComments(activeCommentArticleId);
+        } catch(err){document.getElementById('comment-auth-message').textContent=err.message||'Authentication failed';}
+      }
+      async function loadArticleComments(articleId){
+        activeCommentArticleId=articleId;
+        const [{data:session},{data,error}]=await Promise.all([supabaseClient.auth.getSession(),supabaseClient.from('article_comments').select('id,user_id,parent_id,author_name,content,created_at').eq('article_id',articleId).eq('status','published').order('created_at',{ascending:false})]);
+        activeCommentUser=session?.session?.user||null;
+        const list=document.getElementById('article-comments-list'); if(!list)return;
+        if(error){list.innerHTML='<p class="text-sm text-red-600">'+commentText('โหลดความคิดเห็นไม่สำเร็จ','Could not load comments')+'</p>';console.error(error);renderCommentAuth();return;}
+        const comments=data||[], count=document.getElementById('article-comments-count'); if(count)count.textContent=comments.length+' '+commentText('ความคิดเห็น','comments');
+        const renderOne=(c,nested)=>'<article class="rounded-xl border border-gray-200 p-3 '+(nested?'ml-5 mt-2':'')+'"><div class="flex flex-wrap gap-2 text-xs"><b class="text-brand-navy">'+safeCommentText(c.author_name)+'</b><span class="text-gray-400">'+new Date(c.created_at).toLocaleString(appState.lang==='en'?'en-GB':'th-TH',{timeZone:'Asia/Bangkok'})+'</span></div><p class="mt-2 text-sm whitespace-pre-wrap break-words">'+safeCommentText(c.content)+'</p><div class="flex gap-3 mt-2 text-xs font-bold">'+(activeCommentUser?'<button onclick="replyArticleComment(\''+c.id+'\')" class="text-brand-navy">'+commentText('ตอบกลับ','Reply')+'</button>':'')+(activeCommentUser?.id===c.user_id?'<button onclick="editArticleComment(\''+c.id+'\')" class="text-amber-700">'+commentText('แก้ไข','Edit')+'</button><button onclick="deleteArticleComment(\''+c.id+'\')" class="text-red-700">'+commentText('ลบ','Delete')+'</button>':(activeCommentUser?'<button onclick="reportArticleComment(\''+c.id+'\')" class="text-gray-500">'+commentText('รายงาน','Report')+'</button>':''))+'</div></article>'+(nested?'':comments.filter(x=>x.parent_id===c.id).map(x=>renderOne(x,true)).join(''));
+        list.innerHTML=comments.filter(c=>!c.parent_id).length?comments.filter(c=>!c.parent_id).map(c=>renderOne(c,false)).join(''):'<p class="text-sm text-gray-500 py-3">'+commentText('ยังไม่มีความคิดเห็น','No comments yet')+'</p>';
+        renderCommentAuth();
+      }
+      function replyArticleComment(id){activeCommentReplyId=id;activeCommentEditId=null;document.getElementById('article-comment-input')?.focus();}
+      function editArticleComment(id){const c=window.__articleComments?.find(x=>x.id===id); if(c){activeCommentEditId=id;const i=document.getElementById('article-comment-input');if(i)i.value=c.content;}}
+      async function postArticleComment(){
+        const content=document.getElementById('article-comment-input')?.value.trim(); if(!content||!activeCommentUser)return;
+        const payload={content,updated_at:new Date().toISOString()};
+        let q;
+        if(activeCommentEditId) q=supabaseClient.from('article_comments').update(payload).eq('id',activeCommentEditId).eq('user_id',activeCommentUser.id);
+        else q=supabaseClient.from('article_comments').insert({...payload,article_id:activeCommentArticleId,user_id:activeCommentUser.id,author_name:commentName(activeCommentUser),parent_id:activeCommentReplyId,status:'published'});
+        const {error}=await q;if(error){alert(error.message);return;}activeCommentReplyId=null;activeCommentEditId=null;await loadArticleComments(activeCommentArticleId);
+      }
+      async function deleteArticleComment(id){if(!confirm(commentText('ยืนยันลบความคิดเห็นนี้?','Delete this comment?')))return;const {error}=await supabaseClient.from('article_comments').delete().eq('id',id).eq('user_id',activeCommentUser.id);if(error)alert(error.message);await loadArticleComments(activeCommentArticleId);}
+      async function reportArticleComment(id){const reason=prompt(commentText('เหตุผลที่รายงาน','Report reason'),commentText('เนื้อหาไม่เหมาะสม','Inappropriate'));if(!reason)return;const {error}=await supabaseClient.from('article_comment_reports').insert({comment_id:id,reporter_id:activeCommentUser.id,reason:reason.slice(0,80)});if(error)alert(error.message);else alert(commentText('ส่งรายงานแล้ว','Report submitted'));}
+      async function shareCurrentArticle(){
+        const article=appState.articles.find(a=>a.id===activeCommentArticleId);if(!article)return;
+        const url=location.origin+'/n/'+encodeURIComponent(article.shareCode||article.id)+'?lang='+(appState.lang||'th');
+        try{if(navigator.share)await navigator.share({title:getArticleTitle(article),text:article.summaryTh||'',url});else{await navigator.clipboard.writeText(url);alert(commentText('คัดลอกลิงก์สั้นแล้ว','Short link copied'));}}
+        catch(err){if(err.name!=='AbortError')prompt(commentText('คัดลอกลิงก์นี้','Copy this link'),url);}
+      }
       function renderStandaloneArticlePage() {
         const params = new URLSearchParams(window.location.search);
         const articleId = params.get('article');
@@ -1920,9 +1984,7 @@
         if (!article) {
           document.title = appState.lang === 'th' ? 'ไม่พบข่าว | VIBE DAILY' : 'Article not found | VIBE DAILY';
           document.getElementById('modal-article-title').textContent = appState.lang === 'th' ? 'ไม่พบข่าวที่ต้องการ' : 'Article not found';
-          document.getElementById('modal-article-content').innerHTML = appState.lang === 'th'
-            ? '<p>ข่าวนี้อาจถูกย้ายหรือลบออกจากระบบแล้ว</p>'
-            : '<p>This article may have been moved or removed.</p>';
+          document.getElementById('modal-article-content').innerHTML = '<p>'+commentText('ข่าวนี้อาจถูกย้ายหรือลบออกจากระบบแล้ว','Article not found')+'</p>';
           return true;
         }
         const category = getCategoryObj(article.categoryId);
@@ -1932,13 +1994,11 @@
         document.getElementById('modal-article-author').textContent = article.author || 'VIBE DAILY Newsroom';
         document.getElementById('modal-article-time').textContent = article.time || '';
         document.getElementById('modal-article-title').textContent = getArticleTitle(article);
-        const body = appState.lang === 'th'
-          ? (article.contentTh || article.summaryTh || '')
-          : (article.contentEn || article.contentTh || article.summaryEn || article.summaryTh || '');
-        const html = /<\/?[a-z][\s\S]*>/i.test(String(body)) ? sanitizeArticleHtml(body) : plainTextToArticleHtml(body);
-        document.getElementById('modal-article-content').innerHTML = html || (appState.lang === 'th'
-          ? '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>'
-          : '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>');
+        const body = appState.lang === 'th' ? (article.contentTh || article.summaryTh || '') : (article.contentEn || article.contentTh || article.summaryEn || article.summaryTh || '');
+        const articleHtml = /<\/?[a-z][\s\S]*>/i.test(String(body)) ? sanitizeArticleHtml(body) : plainTextToArticleHtml(body);
+        document.getElementById('modal-article-content').innerHTML = articleHtml || '<p>'+commentText('ยังไม่มีเนื้อหาข่าวฉบับเต็ม','Full article not available')+'</p>';
+        window.__articleComments= [];
+        loadArticleComments(article.id).then(async()=>{const {data}=await supabaseClient.from('article_comments').select('id,user_id,parent_id,author_name,content,created_at').eq('article_id',article.id).eq('status','published').order('created_at',{ascending:false});window.__articleComments=data||[];});
         return true;
       }
 
