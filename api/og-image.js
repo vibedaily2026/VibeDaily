@@ -1,6 +1,5 @@
 const SUPABASE_URL = 'https://makucgxxyxbtylafurqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_-qlJAjihOczElqJOPf_jqg_iE8RQTES';
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
 
 module.exports = async function handler(req, res) {
   const id = String(req.query.id || '').trim();
