@@ -629,7 +629,7 @@
 
       async function fetchArticlesFromSupabase() {
         const { data, error } = await supabaseClient.from('articles')
-          .select('*, categories(slug), article_categories(category_id,categories(slug))').eq('status','published')
+          .select('*, categories:categories!articles_category_id_fkey(slug), article_categories:article_categories!article_categories_article_id_fkey(category_id,categories:categories!article_categories_category_id_fkey(slug))').eq('status','published')
           .order('published_at',{ascending:false,nullsFirst:false})
           .order('created_at',{ascending:false});
         if (error) throw new Error('โหลดข่าวจากฐานข้อมูลไม่สำเร็จ: '+error.message);
