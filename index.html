@@ -1627,7 +1627,7 @@
           document.getElementById('category-ad-banner')?.insertAdjacentElement('afterend',page);
         }
         const articles=appState.articles.filter(a=>getArticleCategoryIds(a).some(id=>id!=='politics'&&(id===categoryId||desk[2].includes(id)))).sort((a,b)=>new Date(b.publishedAt||b.time||0)-new Date(a.publishedAt||a.time||0));
-        const previousCount=['energy-transport','automotive','society-quality','crime','smart-smes'].includes(categoryId)?5:4;
+        const previousCount = 5;
         const archived=articles.slice(previousCount);
         const pageSize=12;
         const totalPages=Math.max(1,Math.ceil(archived.length/pageSize));
@@ -1694,7 +1694,7 @@
             .filter(a => getArticleCategoryIds(a).some(id => id !== 'politics' && (id === desk.id || desk.source.includes(id))))
             .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0));
           const featured = articles[0];
-          const previousCount = ['energy-transport','automotive','society-quality','crime','smart-smes'].includes(desk.id) ? 4 : 3;
+          const previousCount = 4;
           const secondary = articles.slice(1,1+previousCount);
           const archived = articles.slice(1+previousCount);
           const featuredCard = featured ? `
