@@ -258,32 +258,7 @@
         <p class="text-xs text-stone-500">เปิดรับสปอนเซอร์และแบนเนอร์ประชาสัมพันธ์องค์กร — รองรับทั้งภาพนิ่งและลิงก์แคมเปญ</p>
       </div>
 
-      <section id="youtube-section" class="bg-brand-navy text-white rounded-2xl p-5 sm:p-7 shadow-lg space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center shadow">
-              <svg class="w-5 h-5 text-white fill-current" viewBox="0 0 24 24">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">VIBE DAILY TV & YOUTUBE</h2>
-              <p class="text-xs text-gray-300" data-i18n="youtubeSub">เกาะติดรายการข่าวสด บทสัมภาษณ์พิเศษ และสารคดีสั้น</p>
-            </div>
-          </div>
-          <a href="https://youtube.com/@vibedailyofficial" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-xs sm:text-sm font-bold transition inline-flex items-center gap-2">
-            <span>Subscribe @vibedailyofficial</span>
-            <span>↗</span>
-          </a>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-8 space-y-3">
-            <div id="vibe-tv-player" class="aspect-video bg-black rounded-xl overflow-hidden border border-white/10"><iframe id="vibe-tv-main-frame" class="w-full h-full" src="" title="VIBE DAILY TV" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
-            <div class="space-y-1"><h3 id="vibe-tv-main-title" class="text-base sm:text-lg font-bold text-white">VIBE DAILY TV</h3><p class="text-xs text-gray-400">VIBE DAILY Official Channel • วิดีโอจาก YouTube</p></div>
-          </div>
-          <aside class="lg:col-span-4 space-y-3"><div class="flex items-center justify-between border-b border-white/15 pb-2"><h3 class="font-bold text-white">เพลย์ลิสต์วิดีโอแนะนำ</h3><span class="text-[10px] text-gray-400">VIDEO PLAYLIST</span></div><div id="youtube-videos-grid" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div></aside>
-        </div>
-      </section>
+
     </main>
 
     <footer class="bg-brand-navy text-gray-300 border-t border-white/10 mt-12">
@@ -529,14 +504,10 @@
           </div>
 
           <form id="cms-form-youtube" onsubmit="handleAddVideoSubmit(event)" class="hidden space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">หัวข้อคลิปวิดีโอ YouTube *</label>
-              <input id="cms-yt-title" type="text" required placeholder="เช่น เจาะลึกเศรษฐกิจไทยไตรมาส 4..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-brand-red focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">ลิงก์ YouTube (URL หรือ Video ID) *</label>
-              <input id="cms-yt-url" type="text" required placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-brand-red focus:outline-none" />
-            </div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">หัวข้อวิดีโอ *</label><input id="cms-yt-title" type="text" required placeholder="หัวข้อคลิปข่าว..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">วิธีเพิ่มวิดีโอ</label><select id="cms-video-type" onchange="toggleCmsVideoType()" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl"><option value="youtube">วางลิงก์ YouTube</option><option value="upload">อัปโหลดไฟล์วิดีโอจากเครื่อง</option></select></div>
+            <div id="cms-youtube-url-wrap"><label class="block text-xs font-bold text-gray-700 mb-1">ลิงก์ YouTube (URL หรือ Video ID) *</label><input id="cms-yt-url" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" /></div>
+            <div id="cms-video-upload-wrap" class="hidden"><label class="block text-xs font-bold text-gray-700 mb-1">เลือกไฟล์วิดีโอ (MP4, WebM หรือ MOV • ไม่เกิน 500 MB)</label><input id="cms-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" class="w-full text-xs" /><p class="text-[11px] text-gray-500 mt-1">ไฟล์จะถูกจัดเก็บใน Supabase Storage และแสดงในช่องวิดีโอข้างข่าวอาชญากรรม</p></div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="closeCmsModal()" class="px-4 py-2 text-sm font-bold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200">ยกเลิก</button>
               <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-brand-red rounded-xl hover:bg-brand-redDark shadow">เพิ่มวิดีโอลงหน้าเว็บ</button>
@@ -663,13 +634,20 @@
         }));
       }
 
+      function toggleCmsVideoType() {
+        const type=document.getElementById('cms-video-type')?.value || 'youtube';
+        document.getElementById('cms-youtube-url-wrap')?.classList.toggle('hidden',type!=='youtube');
+        document.getElementById('cms-video-upload-wrap')?.classList.toggle('hidden',type!=='upload');
+      }
+
       async function fetchVideosFromSupabase() {
         const { data, error } = await supabaseClient.from('site_videos')
-          .select('id,youtube_id,title_th,title_en,created_at')
+          .select('id,youtube_id,title_th,title_en,media_type,media_url,storage_path,created_at')
           .eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
         if (error) throw new Error('โหลดวิดีโอจากฐานข้อมูลไม่สำเร็จ: '+error.message);
         return (data || []).map((v)=>({
           id:String(v.id), isPersisted:true, youtubeId:v.youtube_id,
+          mediaType:v.media_type || 'youtube', mediaUrl:v.media_url || '', storagePath:v.storage_path || '',
           titleTh:v.title_th, titleEn:v.title_en || v.title_th,
           views:'VIBE DAILY TV'
         }));
@@ -678,11 +656,13 @@
       async function saveVideoToSupabase(video) {
         if (!cmsSession?.user?.id) throw new Error('กรุณาเข้าสู่ระบบ CMS ก่อนเพิ่มวิดีโอ');
         const {data,error}=await supabaseClient.from('site_videos').insert({
-          youtube_id:video.youtubeId, title_th:video.titleTh, title_en:video.titleEn,
+          youtube_id:video.mediaType==='upload'?null:video.youtubeId, media_type:video.mediaType || 'youtube',
+          media_url:video.mediaUrl || null, storage_path:video.storagePath || null,
+          title_th:video.titleTh, title_en:video.titleEn,
           created_by:cmsSession.user.id, sort_order:0
-        }).select('id,youtube_id,title_th,title_en').single();
+        }).select('id,youtube_id,title_th,title_en,media_type,media_url,storage_path').single();
         if(error) throw error;
-        return {...video,id:String(data.id),isPersisted:true};
+        return {...video,id:String(data.id),mediaType:data.media_type || 'youtube',mediaUrl:data.media_url || '',storagePath:data.storage_path || '',isPersisted:true};
       }
 
       async function deleteVideoFromSupabase(id) {
@@ -1313,7 +1293,7 @@
         if (!nav) return;
         const allLabel = UI_TEXT[appState.lang].allNews;
         const topNavCategoryIds = ['economy-finance','world','technology-ai','environment','education','energy-transport','society-quality','crime'];
-        const visibleTopCategories = CATEGORIES.filter((c) => topNavCategoryIds.includes(c.id));
+        const visibleTopCategories = topNavCategoryIds.map((id) => CATEGORIES.find((c) => c.id === id)).filter(Boolean);
         const items = [{ id: 'all', label: allLabel }, ...visibleTopCategories.map((c) => ({ id: c.id, label: appState.lang === 'th' ? c.th : c.en }))];
         nav.innerHTML = items.map((item) => {
           const active = appState.activeCategory === item.id;
@@ -1475,6 +1455,7 @@
           { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
           { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
         ];
+        const videoMarkupCrime = () => `<div class="rounded-2xl bg-brand-navy text-white p-4 sm:p-5 space-y-3"><div class="flex items-center justify-between gap-2"><div><h4 class="font-extrabold">วิดีโอข่าว</h4><p class="text-[10px] text-gray-400">YOUTUBE & VIBE DAILY VIDEO</p></div><a href="https://youtube.com/@vibedailyofficial" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-red-300">ช่อง YouTube ↗</a></div><div id="crime-video-player" class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center text-xs text-gray-400">ยังไม่มีวิดีโอข่าว</div><h5 id="crime-video-title" class="text-xs font-bold text-white">วิดีโอข่าวล่าสุด</h5><div id="crime-videos-grid" class="space-y-2 max-h-56 overflow-y-auto"></div></div>`;
         const renderDesk = (desk) => {
           const articles = appState.articles
             .filter(a => a.categoryId !== 'politics' && (a.categoryId === desk.id || desk.source.includes(a.categoryId)))
@@ -1516,9 +1497,11 @@
             </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
           const wideDesk = ['entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id);
-          const deskContent = wideDesk
-            ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
-            : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
+          const deskContent = desk.id === 'crime'
+            ? `<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:col-span-5"><div class="min-w-0 space-y-3">${featuredCard}${secondaryCards || archiveSection ? `<div class="flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}</div><aside class="min-w-0">${videoMarkupCrime()}</aside></div>`
+            : wideDesk
+              ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
+              : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
           return `
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0 ${wideDesk?'lg:col-span-2':''}">
               <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
@@ -1538,34 +1521,33 @@
       }
 
       function renderYoutubeSection() {
-        const grid = document.getElementById('youtube-videos-grid');
-        const frame = document.getElementById('vibe-tv-main-frame');
-        const title = document.getElementById('vibe-tv-main-title');
-        if (!grid) return;
-        const videos = appState.videos || [];
-        if (!videos.length) {
-          grid.innerHTML = '<p class="text-sm text-gray-400">ยังไม่มีวิดีโอในเพลย์ลิสต์</p>';
-          if(frame) frame.src='';
-          if(title) title.textContent='VIBE DAILY TV';
+        const grid=document.getElementById('crime-videos-grid');
+        const player=document.getElementById('crime-video-player');
+        const title=document.getElementById('crime-video-title');
+        if(!grid || !player) return;
+        const videos=appState.videos || [];
+        if(!videos.length) {
+          player.innerHTML='<div class="w-full h-full flex items-center justify-center text-xs text-gray-400">ยังไม่มีวิดีโอข่าว</div>';
+          title.textContent='วิดีโอข่าวล่าสุด';
+          grid.innerHTML='<p class="text-xs text-gray-400">เพิ่มวิดีโอได้จากหลังบ้าน CMS</p>';
           return;
         }
-        const active = videos[0];
-        if(frame) frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(active.youtubeId);
-        if(title) title.textContent = appState.lang === 'th' ? active.titleTh : (active.titleEn || active.titleTh);
-        grid.innerHTML = videos.map((v,index)=>`
-          <button type="button" onclick="selectVibeTvVideo('${v.id}')" class="w-full text-left bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-2.5 flex gap-3 items-center transition">
-            <span class="w-20 aspect-video bg-black rounded overflow-hidden shrink-0 relative"><img src="https://img.youtube.com/vi/${encodeURIComponent(v.youtubeId)}/mqdefault.jpg" alt="" class="w-full h-full object-cover" /><span class="absolute inset-0 flex items-center justify-center text-white text-xl">▶</span></span>
-            <span class="min-w-0"><span class="block text-xs font-bold text-white line-clamp-2">${appState.lang === 'th' ? v.titleTh : (v.titleEn || v.titleTh)}</span><span class="block text-[10px] text-gray-400 mt-1">${index===0?'กำลังแสดง':'VIBE DAILY Official'}</span></span>
-          </button>`).join('');
+        selectVibeTvVideo(videos[0].id);
+        grid.innerHTML=videos.map(v=>`<button type="button" onclick="selectVibeTvVideo('${v.id}')" class="w-full text-left bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-2 flex gap-2 items-center"><span class="w-20 aspect-video bg-black rounded overflow-hidden shrink-0 flex items-center justify-center text-white">▶</span><span class="min-w-0 text-[11px] font-bold text-white line-clamp-2">${v.titleTh}</span></button>`).join('');
       }
 
       function selectVibeTvVideo(videoId) {
-        const video = (appState.videos || []).find(v=>String(v.id)===String(videoId));
-        if (!video) return;
-        const frame=document.getElementById('vibe-tv-main-frame');
-        const title=document.getElementById('vibe-tv-main-title');
-        if(frame) frame.src='https://www.youtube.com/embed/'+encodeURIComponent(video.youtubeId);
-        if(title) title.textContent=appState.lang==='th'?video.titleTh:(video.titleEn||video.titleTh);
+        const video=(appState.videos||[]).find(v=>String(v.id)===String(videoId));
+        if(!video) return;
+        const player=document.getElementById('crime-video-player');
+        const title=document.getElementById('crime-video-title');
+        if(!player || !title) return;
+        title.textContent=video.titleTh;
+        if(video.mediaType==='upload' && video.mediaUrl) {
+          player.innerHTML=`<video class="w-full h-full" controls playsinline preload="metadata" src="${video.mediaUrl}"></video>`;
+        } else {
+          player.innerHTML=`<iframe class="w-full h-full" src="https://www.youtube.com/embed/${encodeURIComponent(video.youtubeId)}" title="VIBE DAILY News Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        }
       }
 
       function renderFooterLinks() {
@@ -1783,31 +1765,41 @@
       async function handleAddVideoSubmit(e) {
         e.preventDefault();
         const title=document.getElementById('cms-yt-title').value.trim();
-        const rawUrl=document.getElementById('cms-yt-url').value.trim();
-        let ytId='';
-        try {
-          const url=new URL(rawUrl.includes('://')?rawUrl:'https://www.youtube.com/watch?v='+rawUrl);
-          if(url.hostname==='youtu.be') ytId=url.pathname.split('/').filter(Boolean)[0] || '';
-          else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(url.hostname)) {
-            ytId=url.searchParams.get('v') || (url.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)||[])[1] || '';
-          } else if(/^[A-Za-z0-9_-]{11}$/.test(rawUrl)) ytId=rawUrl;
-        } catch(_) { if(/^[A-Za-z0-9_-]{11}$/.test(rawUrl)) ytId=rawUrl; }
-        if(!title || !/^[A-Za-z0-9_-]{11}$/.test(ytId)) {
-          alert('กรุณากรอกหัวข้อและลิงก์ YouTube ที่ถูกต้อง'); return;
+        const type=document.getElementById('cms-video-type').value;
+        let video={titleTh:title,titleEn:title,mediaType:type,views:'VIBE DAILY TV'};
+        if(!title) { alert('กรุณากรอกหัวข้อวิดีโอ'); return; }
+        if(type==='youtube') {
+          const raw=document.getElementById('cms-yt-url').value.trim(); let id='';
+          try { const u=new URL(raw.includes('://')?raw:'https://www.youtube.com/watch?v='+raw);
+            if(u.hostname==='youtu.be') id=u.pathname.split('/').filter(Boolean)[0]||'';
+            else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)) id=u.searchParams.get('v')||((u.pathname.split('/').filter(Boolean).slice(-1)[0])||'');
+          } catch(_) { id=raw; }
+          if(!new RegExp('^[A-Za-z0-9_-]{11}$').test(id)) { alert('กรุณากรอกลิงก์ YouTube ที่ถูกต้อง'); return; }
+          video.youtubeId=id;
+        } else {
+          const file=document.getElementById('cms-video-file').files && document.getElementById('cms-video-file').files[0];
+          const allowed=['video/mp4','video/webm','video/quicktime'];
+          if(!file || !allowed.includes(file.type) || file.size>500*1024*1024) { alert('เลือกไฟล์ MP4, WebM หรือ MOV ขนาดไม่เกิน 500 MB'); return; }
+          video.file=file;
         }
-        const submit=e.submitter;
-        if(submit) { submit.disabled=true; submit.textContent='กำลังบันทึก...'; }
+        const submit=e.submitter; if(submit) { submit.disabled=true; submit.textContent='กำลังบันทึก...'; }
         try {
-          const saved=await saveVideoToSupabase({youtubeId:ytId,titleTh:title,titleEn:title,views:'VIBE DAILY TV'});
-          appState.videos=[saved,...appState.videos.filter(v=>v.youtubeId!==ytId)];
-          e.target.reset(); renderYoutubeSection(); renderCmsVideoManagerList();
-          alert('บันทึกวิดีโอ YouTube เรียบร้อยแล้ว');
-        } catch(error) {
-          console.error('YouTube video save failed',error);
-          alert('บันทึกวิดีโอไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบการเข้าสู่ระบบและสิทธิ์ฐานข้อมูล'));
-        } finally {
-          if(submit) { submit.disabled=false; submit.textContent='เพิ่มวิดีโอลงหน้าเว็บ'; }
-        }
+          if(type==='upload') {
+            if(!cmsSession || !cmsSession.user || !cmsSession.user.id) throw new Error('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลด');
+            const ext=video.file.name.split('.').pop().toLowerCase();
+            const path='news-videos/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+ext;
+            const result=await supabaseClient.storage.from('site-videos').upload(path,video.file,{contentType:video.file.type,cacheControl:'3600',upsert:false});
+            if(result.error) throw result.error;
+            video.storagePath=path;
+            video.mediaUrl=supabaseClient.storage.from('site-videos').getPublicUrl(path).data.publicUrl;
+            delete video.file;
+          }
+          const saved=await saveVideoToSupabase(video);
+          appState.videos=[saved,...appState.videos.filter(v=>v.youtubeId!==saved.youtubeId)];
+          e.target.reset(); toggleCmsVideoType(); renderYoutubeSection(); renderCmsVideoManagerList();
+          alert('บันทึกวิดีโอเรียบร้อยแล้ว');
+        } catch(error) { console.error('Video save failed',error); alert('บันทึกวิดีโอไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบสิทธิ์และพื้นที่จัดเก็บ')); }
+        finally { if(submit) { submit.disabled=false; submit.textContent='เพิ่มวิดีโอลงหน้าเว็บ'; } }
       }
 
       function renderCmsVideoManagerList() {
@@ -1817,7 +1809,7 @@
         if(!saved.length) { el.innerHTML='<p class="p-3 text-xs text-gray-500 text-center">ยังไม่มีวิดีโอที่บันทึกในฐานข้อมูล</p>'; return; }
         el.innerHTML=saved.map(v=>`
           <div class="p-3 flex items-center justify-between gap-3">
-            <div class="min-w-0"><p class="text-xs font-bold text-brand-navy truncate">${v.titleTh}</p><p class="text-[11px] text-gray-400 truncate">${v.youtubeId}</p></div>
+            <div class="min-w-0"><p class="text-xs font-bold text-brand-navy truncate">${v.titleTh}</p><p class="text-[11px] text-gray-400 truncate">${v.mediaType==='upload'?'อัปโหลดไฟล์':'YouTube'}</p></div>
             <button type="button" onclick="deleteVideoById('${v.id}')" class="shrink-0 px-2.5 py-1.5 text-xs font-bold bg-red-100 text-brand-red rounded-lg">ลบ</button>
           </div>`).join('');
       }
@@ -1827,6 +1819,7 @@
         if(!video || !video.isPersisted || !confirm('ยืนยันลบวิดีโอนี้ออกจากหน้าเว็บ?')) return;
         try {
           await deleteVideoFromSupabase(id);
+          if(video.storagePath) { const removed=await supabaseClient.storage.from('site-videos').remove([video.storagePath]); if(removed.error) console.warn('Video file cleanup failed',removed.error); }
           appState.videos=appState.videos.filter(v=>v.id!==id);
           renderYoutubeSection(); renderCmsVideoManagerList();
         } catch(error) { console.error('Video delete failed',error); alert('ลบวิดีโอไม่สำเร็จ: '+(error.message||'')); }
