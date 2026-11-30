@@ -1612,7 +1612,8 @@
           document.getElementById('category-ad-banner')?.insertAdjacentElement('afterend',page);
         }
         const articles=appState.articles.filter(a=>getArticleCategoryIds(a).some(id=>id!=='politics'&&(id===categoryId||desk[2].includes(id)))).sort((a,b)=>new Date(b.publishedAt||b.time||0)-new Date(a.publishedAt||a.time||0));
-        const archived=articles.slice(4);
+        const previousCount=['energy-transport','automotive','society-quality','crime','smart-smes'].includes(categoryId)?5:4;
+        const archived=articles.slice(previousCount);
         const pageSize=12;
         const totalPages=Math.max(1,Math.ceil(archived.length/pageSize));
         const currentPage=Math.min(totalPages,Math.max(1,Number.parseInt(params.get('page')||'1',10)||1));
@@ -1622,7 +1623,7 @@
           <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
             <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-40 sm:h-48 object-cover bg-stone-100" />
             <div class="p-4 flex-1 flex flex-col gap-2">
-              <span class="text-[10px] font-bold text-stone-400">${appState.lang==='th'?'ข่าวก่อนหน้า':'ARCHIVE'} • ${(currentPage-1)*pageSize+index+1}</span>
+              <span class="text-[10px] font-bold text-stone-400">${appState.lang==='th'?'ข่าวก่อนหน้า':'ARCHIVE'} • ${previousCount+(currentPage-1)*pageSize+index}</span>
               <h2 class="text-sm sm:text-base font-extrabold text-stone-900 line-clamp-3 group-hover:text-brand-red">${getArticleTitle(art)}</h2>
               <p class="text-xs text-stone-600 line-clamp-3">${getArticleSummary(art)}</p>
               <span class="mt-auto pt-2 text-[10px] text-stone-400">${art.time||''}</span>
@@ -1631,7 +1632,7 @@
         const pagination=Array.from({length:totalPages},(_,i)=>i+1).map(n=>`<a href="?archive=${encodeURIComponent(categoryId)}&page=${n}" class="px-3 py-2 rounded-lg border text-xs font-bold ${n===currentPage?'bg-brand-red text-white border-brand-red':'bg-white text-stone-700 border-stone-200 hover:border-brand-red'}">${n}</a>`).join('');
         page.innerHTML=`
           <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-stone-900 pb-4 mb-6">
-            <div><a href="./" class="text-xs font-bold text-brand-red hover:underline">← ${appState.lang==='th'?'กลับหน้าแรก':'Back to homepage'}</a><h1 class="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-3">${title}</h1><p class="text-xs text-stone-500 mt-2">${appState.lang==='th'?'ข่าวที่อยู่นอกเหนือจาก 4 ข่าวหลักในหน้าแรก':'Stories beyond the 4 lead stories on the homepage'} • ${archived.length} ${appState.lang==='th'?'ข่าว':'stories'}</p></div>
+            <div><a href="./" class="text-xs font-bold text-brand-red hover:underline">← ${appState.lang==='th'?'กลับหน้าแรก':'Back to homepage'}</a><h1 class="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-3">${title}</h1><p class="text-xs text-stone-500 mt-2">${appState.lang==='th'?'ข่าวที่อยู่นอกเหนือจาก '+(previousCount===5?'5':'4')+' ข่าวหลักในหน้าแรก':'Stories beyond the '+(previousCount===5?'5':'4')+' lead stories on the homepage'} • ${archived.length} ${appState.lang==='th'?'ข่าว':'stories'}</p></div>
             <a href="./" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-bold hover:bg-brand-red">${appState.lang==='th'?'หน้าแรก VIBE DAILY':'VIBE DAILY Home'}</a>
           </div>
           ${pageItems.length?`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${cards}</div>`:`<div class="bg-white rounded-xl border border-stone-200 p-8 text-center text-sm text-stone-500">${appState.lang==='th'?'หมวดนี้ยังไม่มีข่าวก่อนหน้าจาก 4 ข่าวหลัก':'There are no archived stories in this category yet.'}</div>`}
@@ -1678,8 +1679,9 @@
             .filter(a => getArticleCategoryIds(a).some(id => id !== 'politics' && (id === desk.id || desk.source.includes(id))))
             .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0));
           const featured = articles[0];
-          const secondary = articles.slice(1,4);
-          const archived = articles.slice(4);
+          const previousCount = ['energy-transport','automotive','society-quality','crime','smart-smes'].includes(desk.id) ? 4 : 3;
+          const secondary = articles.slice(1,1+previousCount);
+          const archived = articles.slice(1+previousCount);
           const featuredCard = featured ? `
             <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition ${['entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id)?'lg:col-span-5':'lg:col-span-3'}">
               <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
@@ -1704,7 +1706,7 @@
               </div>
             </article>`;
           const secondaryCards = secondary.map(renderPreviousCard).join('');
-          const archiveCards = archived.map((art,index)=>renderPreviousCard(art,index+4)).join('');
+          const archiveCards = archived.map((art,index)=>renderPreviousCard(art,index+previousCount+1)).join('');
           const archiveSection = archived.length ? `
             <div class="space-y-2">
               <a href="?archive=${encodeURIComponent(desk.id)}" class="block w-full text-center rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-2.5 text-xs font-bold text-brand-red transition">
