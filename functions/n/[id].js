@@ -1,6 +1,5 @@
 const SUPABASE_URL = 'https://makucgxxyxbtylafurqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_-qlJAjihOczElqJOPf_jqg_iE8RQTES';
-const SITE_URL = 'https://vibedaily.vercel.app';
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
 
 function esc(value) {
@@ -29,8 +28,9 @@ export async function onRequest({ params, request }) {
   const title = lang === 'en' ? (article.title_en || article.title_th) : (article.title_th || article.title_en);
   const description = plain(lang === 'en' ? (article.excerpt_en || article.excerpt_th || title) : (article.excerpt_th || article.excerpt_en || title)) || title;
   const image = /^https:\/\//i.test(article.cover_image_url || '') ? article.cover_image_url : FALLBACK_IMAGE;
-  const shortUrl = SITE_URL + '/n/' + encodeURIComponent(article.share_code || code) + '?lang=' + lang;
-  const readerUrl = SITE_URL + '/?article=' + encodeURIComponent(article.id) + '&lang=' + lang;
+  const siteUrl = new URL(request.url).origin;
+  const shortUrl = siteUrl + '/n/' + encodeURIComponent(article.share_code || code) + '?lang=' + lang;
+  const readerUrl = siteUrl + '/?article=' + encodeURIComponent(article.id) + '&lang=' + lang;
   const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + esc(title) + ' | VIBE DAILY</title><meta name="description" content="' + esc(description) + '">' +
     '<link rel="canonical" href="' + esc(shortUrl) + '">' +
