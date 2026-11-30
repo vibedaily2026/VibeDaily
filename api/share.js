@@ -22,9 +22,13 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    // Short share codes are not UUIDs. Query the matching column only;
+    // mixing share_code and UUID id in one OR filter makes Postgres cast
+    // short codes to UUID and fail before it can return the matching row.
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
     const query = new URLSearchParams({
       select: 'id,share_code,title_th,title_en,excerpt_th,excerpt_en,cover_image_url,status',
-      or: '(share_code.eq.' + id + ',id.eq.' + id + ')',
+      [isUuid ? 'id' : 'share_code']: 'eq.' + id,
       status: 'eq.published',
       limit: '1'
     });
@@ -35,7 +39,11 @@ module.exports = async function handler(req, res) {
         Accept: 'application/json'
       }
     });
-    if (!response.ok) throw new Error('Article lookup failed');
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('VIBE DAILY article lookup failed:', response.status, detail.slice(0, 500));
+      throw new Error('Article lookup failed (' + response.status + ')');
+    }
     const rows = await response.json();
     const article = rows && rows[0];
     if (!article) {
