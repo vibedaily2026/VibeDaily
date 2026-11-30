@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
       : FALLBACK_IMAGE;
     const siteUrl = 'https://' + String(req.headers.host || 'vibedaily.vercel.app').replace(/[^a-zA-Z0-9.:-]/g, '');
     const canonical = siteUrl + '/n/' + encodeURIComponent(String(article.share_code || article.id));
-    const readerUrl = siteUrl + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang;
+    const readerUrl = siteUrl + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang + '&share=' + encodeURIComponent(String(article.share_code || article.id));
     const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + escapeHtml(title) + ' | VIBE DAILY</title>' +
