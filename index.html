@@ -281,6 +281,36 @@
 
     </main>
 
+    <section id="contact-section" class="bg-white border-y border-stone-200 scroll-mt-28">
+      <div class="max-w-7xl mx-auto px-4 py-10 sm:py-12">
+        <div class="max-w-3xl mx-auto text-center mb-7">
+          <span class="text-xs font-bold tracking-[.18em] text-brand-red uppercase">VIBE DAILY CONTACT</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">ติดต่อ VIBE DAILY</h2>
+          <p class="text-sm sm:text-base text-stone-600 mt-2">ติดต่อกองบรรณาธิการ ประสานงานข่าว ประชาสัมพันธ์ และสอบถามพื้นที่โฆษณา</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
+          <a href="tel:+66640396490" class="group flex items-start gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-5 hover:border-brand-red hover:shadow-md transition">
+            <span class="w-11 h-11 shrink-0 rounded-xl bg-brand-red text-white flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3l2 5-2 1.5a16 16 0 007 7L16.5 14l5 2v3a2 2 0 01-2 2C10.4 21 3 13.6 3 5z"/></svg></span>
+            <span class="min-w-0"><span class="block text-xs font-bold text-stone-500">โทรศัพท์ติดต่อ</span><strong class="block text-xl text-brand-navy mt-1 group-hover:text-brand-red">064-039-6490</strong><span class="block text-xs text-stone-500 mt-1">แตะเพื่อโทรออกจากโทรศัพท์มือถือ</span></span>
+          </a>
+          <a href="mailto:vibedaily2026@gmail.com" class="group flex items-start gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-5 hover:border-brand-red hover:shadow-md transition">
+            <span class="w-11 h-11 shrink-0 rounded-xl bg-brand-navy text-white flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h18v14H3zM3 7l9 6 9-6"/></svg></span>
+            <span class="min-w-0"><span class="block text-xs font-bold text-stone-500">อีเมล</span><strong class="block text-base sm:text-lg text-brand-navy mt-1 break-all group-hover:text-brand-red">vibedaily2026@gmail.com</strong><span class="block text-xs text-stone-500 mt-1">ส่งรายละเอียดหรือเอกสารประกอบได้</span></span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto mt-4">
+          <div class="rounded-2xl border border-stone-200 p-5">
+            <div class="flex items-center gap-2 text-brand-red font-extrabold"><span aria-hidden="true">▣</span> ฝ่ายโฆษณาและประชาสัมพันธ์</div>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">ติดต่อสอบถามพื้นที่โฆษณา การประชาสัมพันธ์สินค้าและบริการ รวมถึงข้อเสนอความร่วมมือทางธุรกิจ</p>
+          </div>
+          <div class="rounded-2xl border border-stone-200 p-5">
+            <div class="flex items-center gap-2 text-brand-red font-extrabold"><span aria-hidden="true">▤</span> กองบรรณาธิการ</div>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">ติดต่อเชิญร่วมทำข่าว ส่งข่าวประชาสัมพันธ์ แจ้งหมายข่าว หรือประสานงานกิจกรรมและแถลงข่าว</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="bg-brand-navy text-gray-300 border-t border-white/10 mt-12">
       <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
         <div class="md:col-span-5 space-y-3">
@@ -292,6 +322,11 @@
           <div class="pt-1">
             <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5" data-i18n="followUs">ติดตาม VIBE DAILY ได้ทุกช่องทาง</p>
             <div id="footer-social-links" class="flex flex-wrap items-center gap-2.5"></div>
+          </div>
+          <div class="pt-2 space-y-1.5 text-xs text-gray-300">
+            <p class="font-bold text-white">ติดต่อกองบรรณาธิการและฝ่ายโฆษณา</p>
+            <a href="tel:+66640396490" class="inline-flex items-center gap-2 hover:text-white"><span aria-hidden="true">☎</span> 064-039-6490</a>
+            <a href="mailto:vibedaily2026@gmail.com" class="flex items-center gap-2 hover:text-white break-all"><span aria-hidden="true">✉</span> vibedaily2026@gmail.com</a>
           </div>
         </div>
 
@@ -1496,7 +1531,13 @@
               ${item.label}
             </button>
           </li>`;
-        }).join('');
+        }).join('') + `
+          <li class="ml-auto">
+            <a href="#contact-section" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-amber-300 hover:bg-white/10 hover:text-white transition font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l9 6 9-6M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+              ${appState.lang === 'th' ? 'ติดต่อเรา' : 'Contact Us'}
+            </a>
+          </li>`;
       }
 
       function selectCategoryFilter(catId) {
