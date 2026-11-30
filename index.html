@@ -392,6 +392,7 @@
             <div id="article-comments-list" class="space-y-3"><p class="text-sm text-gray-500">กำลังโหลดความคิดเห็น...</p></div>
             <div id="article-comment-auth" class="rounded-xl bg-stone-50 border border-gray-200 p-4 space-y-3"></div>
           </div>
+          <section id="article-related-news" class="hidden pt-6 border-t border-gray-200 space-y-4" aria-label="ข่าวแนะนำและข่าวที่เกี่ยวข้อง"></section>
           <div class="pt-4 border-t border-gray-200 flex items-center justify-between">
             <span class="text-xs text-gray-400">VIBE DAILY • Verified Newsroom</span>
             <button onclick="closeArticleModal()" class="px-5 py-2 bg-brand-navy hover:bg-brand-red text-white text-sm font-bold rounded-xl transition" data-i18n="closeBtn">ปิดหน้าต่าง</button>
@@ -1983,6 +1984,44 @@
         try{if(navigator.share)await navigator.share({title:getArticleTitle(article),text:article.summaryTh||'',url});else{await navigator.clipboard.writeText(url);alert(commentText('คัดลอกลิงก์สั้นแล้ว','Short link copied'));}}
         catch(err){if(err.name!=='AbortError')prompt(commentText('คัดลอกลิงก์นี้','Copy this link'),url);}
       }
+      function renderRelatedArticles(article) {
+        const section = document.getElementById('article-related-news');
+        if (!section) return;
+        const currentCategories = getArticleCategoryIds(article);
+        const candidates = appState.articles.filter(item =>
+          String(item.id) !== String(article.id) && item.isPersisted !== false
+        );
+        const sameCategory = candidates.filter(item =>
+          getArticleCategoryIds(item).some(id => currentCategories.includes(id))
+        ).sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0));
+        const selected = [...sameCategory];
+        for (const item of candidates.sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0))) {
+          if (selected.length >= 4) break;
+          if (!selected.some(existing => String(existing.id) === String(item.id))) selected.push(item);
+        }
+        const articles = selected.slice(0, 4);
+        if (!articles.length) {
+          section.classList.add('hidden');
+          section.innerHTML = '';
+          return;
+        }
+        const heading = commentText('ข่าวแนะนำ / ข่าวที่เกี่ยวข้อง','Recommended / Related News');
+        section.classList.remove('hidden');
+        section.innerHTML = '<div class="flex items-center justify-between gap-3"><h2 class="text-xl font-extrabold text-brand-navy">' + escapeArticleText(heading) + '</h2><span class="text-xs text-gray-400">VIBE DAILY</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+          articles.map(item => {
+            const href = getArticleShareUrl(item);
+            if (!href) return '';
+            const categoryIds = getArticleCategoryIds(item);
+            const category = getCategoryObj(categoryIds[0] || item.categoryId);
+            const image = String(item.image || FALLBACK_IMAGE);
+            return '<a href="' + escapeArticleText(href) + '" class="group flex gap-3 rounded-xl border border-gray-200 bg-white p-3 hover:border-brand-red hover:shadow-sm transition min-w-0">' +
+              '<img src="' + escapeArticleText(image) + '" alt="" loading="lazy" onerror="handleImageFallback(this)" class="w-28 h-24 shrink-0 rounded-lg object-cover bg-stone-100">' +
+              '<span class="min-w-0 flex-1"><span class="block text-[10px] font-bold text-brand-red mb-1">' + escapeArticleText(appState.lang === 'en' ? category.en : category.th) + '</span>' +
+              '<span class="block text-sm font-extrabold text-brand-navy leading-snug line-clamp-3 group-hover:text-brand-red">' + escapeArticleText(getArticleTitle(item)) + '</span>' +
+              '<span class="block text-[10px] text-gray-400 mt-2">' + escapeArticleText(item.time || '') + '</span></span></a>';
+          }).join('') + '</div>';
+      }
+
       function renderStandaloneArticlePage() {
         const params = new URLSearchParams(window.location.search);
         const articleId = params.get('article');
@@ -2015,6 +2054,7 @@
         const body = appState.lang === 'th' ? (article.contentTh || article.summaryTh || '') : (article.contentEn || article.contentTh || article.summaryEn || article.summaryTh || '');
         const articleHtml = /<\/?[a-z][\s\S]*>/i.test(String(body)) ? sanitizeArticleHtml(body) : plainTextToArticleHtml(body);
         document.getElementById('modal-article-content').innerHTML = articleHtml || '<p>'+commentText('ยังไม่มีเนื้อหาข่าวฉบับเต็ม','Full article not available')+'</p>';
+        renderRelatedArticles(article);
         window.__articleComments= [];
         loadArticleComments(article.id).then(async()=>{const {data}=await supabaseClient.from('article_comments').select('id,user_id,parent_id,author_name,content,created_at').eq('article_id',article.id).eq('status','published').order('created_at',{ascending:false});window.__articleComments=data||[];});
         return true;
