@@ -515,7 +515,7 @@
           </div>
 
           <form id="cms-form-youtube" onsubmit="handleAddVideoSubmit(event)" class="hidden space-y-4">
-            <div><label class="block text-xs font-bold text-gray-700 mb-1">ตำแหน่งที่ต้องการแสดง *</label><select id="cms-video-placement" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl"><option value="crime">ช่องวิดีโอหมวดอาชญากรรม</option><option value="smart-smes">ช่องวิดีโอหมวด Smart SMEs</option><option value="automotive">ช่องวิดีโอหมวดยานยนต์</option><option value="energy-transport">ช่องวิดีโอหมวดพลังงาน-ขนส่ง</option><option value="society-quality">ช่องวิดีโอหมวดสังคมและคุณภาพชีวิต</option><option value="vibetv">คลังวิดีโอ VIBE DAILY TV</option></select><p class="text-[11px] text-gray-500 mt-1">แต่ละตำแหน่งจะแสดงวิดีโอและรายละเอียดของตัวเอง</p></div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">ตำแหน่งที่ต้องการแสดง *</label><select id="cms-video-placement" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl"><option value="crime">ช่องวิดีโอหมวดอาชญากรรม</option><option value="smart-smes">ช่องวิดีโอหมวด Smart SMEs</option><option value="automotive">ช่องวิดีโอหมวดยานยนต์</option><option value="energy-transport">ช่องวิดีโอหมวดพลังงาน-ขนส่ง</option><option value="society-quality">ช่องวิดีโอหมวดสังคมและคุณภาพชีวิต</option></select><p class="text-[11px] text-gray-500 mt-1">แต่ละตำแหน่งจะแสดงวิดีโอและรายละเอียดของตัวเอง</p></div>
             <div><label class="block text-xs font-bold text-gray-700 mb-1">หัวข้อวิดีโอ *</label><input id="cms-yt-title" type="text" required placeholder="หัวข้อคลิปข่าว..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" /></div>
             <div><label class="block text-xs font-bold text-gray-700 mb-1">คำอธิบายวิดีโอ</label><textarea id="cms-yt-description" rows="2" placeholder="รายละเอียดเฉพาะตำแหน่งนี้..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl"></textarea></div>
             <div><label class="block text-xs font-bold text-gray-700 mb-1">ลิงก์ปลายทางเพิ่มเติม (ไม่บังคับ)</label><input id="cms-yt-link" type="url" placeholder="https://เว็บไซต์ลูกค้าหรือหน้ารายละเอียด..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" /></div>
@@ -1756,7 +1756,7 @@
         const grid=document.getElementById('crime-videos-grid');
         const player=document.getElementById('crime-video-player');
         const title=document.getElementById('crime-video-title');
-        if(!grid || !player) return;
+        if(!player) return;
         const video=(appState.videos||[]).find(v=>v.placement==='crime');
         if(!video){player.innerHTML='<div class="w-full h-full flex items-center justify-center text-xs text-gray-400">ยังไม่มีวิดีโอในตำแหน่งนี้</div>';title.textContent='วิดีโอข่าวอาชญากรรม';const desc=document.getElementById('crime-video-description');if(desc)desc.textContent='';const link=document.getElementById('crime-video-link');if(link)link.classList.add('hidden');return;}
         title.textContent=video.titleTh||'วิดีโอข่าว';const desc=document.getElementById('crime-video-description');if(desc)desc.textContent=video.descriptionTh||'';const link=document.getElementById('crime-video-link');if(link&&video.linkUrl&&/^https?:\/\//i.test(video.linkUrl)){link.href=video.linkUrl;link.classList.remove('hidden');}else if(link)link.classList.add('hidden');
