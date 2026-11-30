@@ -1312,7 +1312,7 @@
         const nav = document.getElementById('main-category-nav');
         if (!nav) return;
         const allLabel = UI_TEXT[appState.lang].allNews;
-        const topNavCategoryIds = ['economy-finance','world','technology-ai','environment','education','energy-transport','society-quality','crime','business','public-relations','health','agriculture'];
+        const topNavCategoryIds = ['economy-finance','world','technology-ai','environment','education','energy-transport','society-quality','crime'];
         const visibleTopCategories = CATEGORIES.filter((c) => topNavCategoryIds.includes(c.id));
         const items = [{ id: 'all', label: allLabel }, ...visibleTopCategories.map((c) => ({ id: c.id, label: appState.lang === 'th' ? c.th : c.en }))];
         nav.innerHTML = items.map((item) => {
