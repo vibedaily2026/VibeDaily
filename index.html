@@ -351,7 +351,6 @@
             <span id="modal-article-time">วันนี้</span>
           </div>
           <h1 id="modal-article-title" class="text-2xl sm:text-3xl font-extrabold text-brand-navy leading-snug">หัวข้อข่าว</h1>
-          <p id="modal-article-summary" class="text-base sm:text-lg text-gray-600 leading-relaxed"></p>
           <div id="modal-article-content" class="article-body text-base sm:text-lg text-gray-700 leading-relaxed space-y-4"></div>
           <div class="pt-4 border-t border-gray-200 flex items-center justify-between">
             <span class="text-xs text-gray-400">VIBE DAILY • Verified Newsroom</span>
@@ -527,12 +526,6 @@
                 <button type="button" onclick="saveEditedArticle()" class="px-4 py-1.5 text-xs font-bold text-white bg-brand-navy rounded-xl hover:bg-brand-red">บันทึกการแก้ไข</button>
               </div>
             </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <p class="text-xs text-gray-500">แปลข่าวที่ยังไม่มีฉบับภาษาอังกฤษ โดยเก็บต้นฉบับภาษาไทยไว้เหมือนเดิม</p>
-              <button id="cms-translate-all" type="button" onclick="translateAllArticlesToEnglish()" class="px-3 py-2 text-xs font-bold text-white bg-brand-red rounded-xl hover:bg-red-800">แปลข่าวเป็นภาษาอังกฤษทั้งหมด</button>
-            </div>
-            <p id="cms-translate-progress" class="hidden text-xs text-gray-600 mb-2" aria-live="polite"></p>
             <div id="cms-article-manage-list" class="max-h-80 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl"></div>
           </div>
 
@@ -667,9 +660,9 @@
           if(!categoryIds.length && r.categories?.slug) categoryIds.push(r.categories.slug);
           return {
           id:String(r.id), isPersisted:true, categoryId:r.categories?.slug || categoryIds[0] || 'general', categoryIds,
-          titleTh:r.title_th || '', titleEn:r.title_en || '',
-          summaryTh:r.excerpt_th || '', summaryEn:r.excerpt_en || '',
-          contentTh:r.content_th || '', contentEn:r.content_en || '',
+          titleTh:r.title_th || '', titleEn:r.title_en || r.title_th || '',
+          summaryTh:r.excerpt_th || '', summaryEn:r.excerpt_en || r.excerpt_th || '',
+          contentTh:r.content_th || '', contentEn:r.content_en || r.content_th || '',
           image:r.cover_image_url || FALLBACK_IMAGE, publishedAt:r.published_at,
           time:r.published_at ? new Date(r.published_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}) : 'เผยแพร่แล้ว',
           author:'กองบรรณาธิการ VIBE DAILY'
@@ -733,10 +726,10 @@
         article.categoryId=article.categoryIds[0];
         const payload = {
           id:article.id, category_id:await resolveCategoryUuid(article.categoryId),
-          title_th:article.titleTh, title_en:article.titleEn || '',
+          title_th:article.titleTh, title_en:article.titleEn || article.titleTh,
           slug:'vibe-news-' + Date.now(), excerpt_th:article.summaryTh || '',
-          excerpt_en:article.summaryEn || '',
-          content_th:article.contentTh || '', content_en:article.contentEn || '',
+          excerpt_en:article.summaryEn || article.summaryTh || '',
+          content_th:article.contentTh || '', content_en:article.contentEn || article.contentTh || '',
           cover_image_url:article.image || null, status:'published', published_at:now, updated_at:now
         };
         const { data, error } = await supabaseClient.from('articles').insert(payload).select().single();
@@ -751,9 +744,9 @@
         article.categoryId=article.categoryIds[0];
         const payload = {
           category_id:await resolveCategoryUuid(article.categoryId),
-          title_th:article.titleTh, title_en:article.titleEn || '',
-          excerpt_th:article.summaryTh || '', excerpt_en:article.summaryEn || '',
-          content_th:article.contentTh || '', content_en:article.contentEn || '',
+          title_th:article.titleTh, title_en:article.titleEn || article.titleTh,
+          excerpt_th:article.summaryTh || '', excerpt_en:article.summaryEn || article.summaryTh || '',
+          content_th:article.contentTh || '', content_en:article.contentEn || article.contentTh || '',
           cover_image_url:article.image || null, updated_at:new Date().toISOString()
         };
         const { error } = await supabaseClient.from('articles').update(payload).eq('id',article.id);
@@ -1422,11 +1415,11 @@
       }
 
       function getArticleTitle(art) {
-        return appState.lang === 'th' ? art.titleTh : (art.titleEn || 'English version coming soon');
+        return appState.lang === 'th' ? art.titleTh : (art.titleEn || art.titleTh);
       }
 
       function getArticleSummary(art) {
-        return appState.lang === 'th' ? art.summaryTh : (art.summaryEn || '');
+        return appState.lang === 'th' ? art.summaryTh : (art.summaryEn || art.summaryTh);
       }
 
       function setLanguage(lang) {
@@ -1884,19 +1877,13 @@
         document.getElementById('modal-article-author').textContent = article.author || 'VIBE DAILY Newsroom';
         document.getElementById('modal-article-time').textContent = article.time || '';
         document.getElementById('modal-article-title').textContent = getArticleTitle(article);
-        const summary = appState.lang === 'th' ? (article.summaryTh || '') : (article.summaryEn || '');
-        const summaryEl = document.getElementById('modal-article-summary');
-        if (summaryEl) {
-          summaryEl.textContent = summary;
-          summaryEl.classList.toggle('hidden', !summary);
-        }
         const body = appState.lang === 'th'
           ? (article.contentTh || article.summaryTh || '')
-          : (article.contentEn || article.summaryEn || '');
+          : (article.contentEn || article.contentTh || article.summaryEn || article.summaryTh || '');
         const html = /<\/?[a-z][\s\S]*>/i.test(String(body)) ? sanitizeArticleHtml(body) : plainTextToArticleHtml(body);
         document.getElementById('modal-article-content').innerHTML = html || (appState.lang === 'th'
           ? '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>'
-          : '<p>Full article content is not available in English yet.</p>');
+          : '<p>ยังไม่มีเนื้อหาข่าวฉบับเต็ม</p>');
         return true;
       }
 
@@ -1936,56 +1923,6 @@
         if (tab === 'manage') renderCmsArticleManagerList();
         if (tab === 'youtube') renderCmsVideoManagerList();
       }
-
-      async function requestArticleTranslation(articleId) {
-        const {data}=await supabaseClient.auth.getSession();
-        const token=data?.session?.access_token || cmsSession?.access_token;
-        if(!token) throw new Error('กรุณาเข้าสู่ระบบ CMS ใหม่');
-        const response=await fetch('/api/translate-article',{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-          body:JSON.stringify({articleId:String(articleId)})
-        });
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok) throw new Error(result.error || 'Translation request failed');
-        return result;
-      }
-
-      async function translateAllArticlesToEnglish() {
-        if (!cmsSession?.access_token) { alert('กรุณาเข้าสู่ระบบ CMS ก่อน'); return; }
-        const button=document.getElementById('cms-translate-all');
-        const progress=document.getElementById('cms-translate-progress');
-        const articles=appState.articles.filter(article=>article.isPersisted);
-        if(!articles.length) { alert('ไม่พบข่าวที่บันทึกในฐานข้อมูล'); return; }
-        if(!confirm('เริ่มแปลข่าวที่ยังไม่มีฉบับภาษาอังกฤษทั้งหมด '+articles.length+' ข่าวใช่หรือไม่? ต้นฉบับภาษาไทยจะไม่ถูกแก้ไข')) return;
-        button.disabled=true;
-        button.classList.add('opacity-60','cursor-not-allowed');
-        progress.classList.remove('hidden');
-        let translated=0, skipped=0, failed=0;
-        for(let index=0; index<articles.length; index++) {
-          const article=articles[index];
-          progress.textContent='กำลังตรวจและแปลข่าว '+(index+1)+'/'+articles.length+' • สำเร็จ '+translated+' • ข้าม '+skipped+' • ไม่สำเร็จ '+failed;
-          try {
-            const result=await requestArticleTranslation(article.id);
-            if(result.translated) {
-              article.titleEn=result.titleEn || article.titleEn;
-              article.summaryEn=result.summaryEn || article.summaryEn;
-              article.contentEn=result.contentEn || article.contentEn;
-              translated++;
-            } else skipped++;
-          } catch(error) {
-            console.error('Article translation failed',article.id,error);
-            failed++;
-          }
-          if(index<articles.length-1) await new Promise(resolve=>setTimeout(resolve,350));
-        }
-        progress.textContent='เสร็จแล้ว • แปลสำเร็จ '+translated+' ข่าว • มีฉบับภาษาอังกฤษอยู่แล้ว '+skipped+' ข่าว • ไม่สำเร็จ '+failed+' ข่าว';
-        button.disabled=false;
-        button.classList.remove('opacity-60','cursor-not-allowed');
-        renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks(); renderCmsArticleManagerList();
-        if(failed) alert('แปลสำเร็จ '+translated+' ข่าว และไม่สำเร็จ '+failed+' ข่าว กรุณาตรวจสอบข้อความสถานะหรือกดแปลซ้ำภายหลัง');
-      }
-
       function renderCmsArticleManagerList() {
         const listEl = document.getElementById('cms-article-manage-list');
         const countEl = document.getElementById('cms-manage-count');
@@ -2046,23 +1983,15 @@
         if(!art.categoryIds.length) { alert('กรุณาเลือกหมวดหมู่ข่าวอย่างน้อย 1 หมวด'); return; }
         art.categoryId=art.categoryIds[0];
         const cover=document.getElementById('cms-edit-image-url').value.trim(); if(cover) art.image=cover;
-        art.titleTh=title; art.titleEn='';
-        art.summaryTh=document.getElementById('cms-edit-summary-th').value.trim(); art.summaryEn='';
-        art.contentTh=content; art.contentEn='';
+        art.titleTh=title; art.titleEn=title;
+        art.summaryTh=document.getElementById('cms-edit-summary-th').value.trim(); art.summaryEn=art.summaryTh;
+        art.contentTh=content; art.contentEn=content;
         try {
           if(!art.isPersisted) art.id=crypto.randomUUID();
           if(art.isPersisted) await updateArticleInSupabase(art); else await saveArticleToSupabase(art);
           await syncArticleMediaRecords(art);
-          let translationMessage='';
-          try {
-            const translated=await requestArticleTranslation(art.id);
-            art.titleEn=translated.titleEn || ''; art.summaryEn=translated.summaryEn || ''; art.contentEn=translated.contentEn || '';
-          } catch(translationError) {
-            console.warn('Article saved; English translation is pending',translationError);
-            translationMessage=' (ฉบับภาษาอังกฤษยังไม่พร้อม: '+translationError.message+')';
-          }
           cancelEditArticle(); renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks(); renderCmsArticleManagerList();
-          alert('บันทึกการแก้ไขข่าวเรียบร้อยแล้ว'+translationMessage);
+          alert('บันทึกการแก้ไขข่าวเรียบร้อยแล้ว');
         } catch(error) { console.error('Article update failed',error); alert('บันทึกข่าวไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือข้อมูลในระบบ'); }
       }
 
@@ -2088,8 +2017,8 @@
         if(!titleTh || !plainTextFromHtml(contentTh)) { alert('กรุณากรอกพาดหัวข่าวและเนื้อหาข่าวฉบับเต็ม'); return; }
         const article={
           id:crypto.randomUUID(), isPersisted:false, categoryId:catId, categoryIds,
-          titleTh, titleEn:'', summaryTh, summaryEn:'',
-          contentTh, contentEn:'',
+          titleTh, titleEn:titleTh, summaryTh, summaryEn:summaryTh,
+          contentTh, contentEn:contentTh,
           image:imageUrl || (CATEGORY_PHOTOS[catId] || [FALLBACK_IMAGE])[0],
           time:'เมื่อสักครู่', author:'บรรณาธิการ VIBE DAILY'
         };
@@ -2100,18 +2029,10 @@
           appState.articles.unshift(article);
           try { await syncArticleMediaRecords(article); }
           catch(mediaError) { console.error('Article media index sync failed; article content is saved',mediaError); }
-          let translationMessage='';
-          try {
-            const translated=await requestArticleTranslation(article.id);
-            article.titleEn=translated.titleEn || ''; article.summaryEn=translated.summaryEn || ''; article.contentEn=translated.contentEn || '';
-          } catch(translationError) {
-            console.warn('Article published; English translation is pending',translationError);
-            translationMessage=' (ฉบับภาษาอังกฤษยังไม่พร้อม: '+translationError.message+')';
-          }
           e.target.reset(); setEditorHtml('cms-content-th','');
           clearCmsImageField('cms-image-url','cms-image-file','cms-image-preview');
           renderTicker(); renderHeroAndSpecials(); renderAllCategoryDesks(); renderCmsArticleManagerList();
-          closeCmsModal(); alert('บันทึกและเผยแพร่ข่าวเรียบร้อยแล้ว'+translationMessage);
+          closeCmsModal(); alert('บันทึกและเผยแพร่ข่าวเรียบร้อยแล้ว');
         } catch(error) {
           console.error('Article publish failed',error);
           alert('บันทึกข่าวไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบการเข้าสู่ระบบและสิทธิ์ฐานข้อมูล'));
@@ -2278,8 +2199,6 @@
       }
 
       async function initApp() {
-        const requestedLang = new URLSearchParams(window.location.search).get('lang');
-        if (requestedLang === 'en' || requestedLang === 'th') appState.lang = requestedLang;
         updateDateAndCounter();
         refreshVisitorStats();
         const initialArticles = buildInitialArticles();
