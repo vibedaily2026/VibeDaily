@@ -1331,7 +1331,9 @@
         const nav = document.getElementById('main-category-nav');
         if (!nav) return;
         const allLabel = UI_TEXT[appState.lang].allNews;
-        const items = [{ id: 'all', label: allLabel }, ...CATEGORIES.map((c) => ({ id: c.id, label: appState.lang === 'th' ? c.th : c.en }))];
+        const topNavCategoryIds = ['economy-finance','world','technology-ai','environment','crime','energy-transport','society-quality','education'];
+        const visibleTopCategories = CATEGORIES.filter((c) => topNavCategoryIds.includes(c.id));
+        const items = [{ id: 'all', label: allLabel }, ...visibleTopCategories.map((c) => ({ id: c.id, label: appState.lang === 'th' ? c.th : c.en }))];
         nav.innerHTML = items.map((item) => {
           const active = appState.activeCategory === item.id;
           return `<li>
@@ -1497,7 +1499,7 @@
           const secondary = articles.slice(1,4);
           const archived = articles.slice(4);
           const featuredCard = featured ? `
-            <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition ${desk.id==='entertainment'?'lg:col-span-5':'lg:col-span-3'}">
+            <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition ${['entertainment','technology-ai'].includes(desk.id)?'lg:col-span-5':'lg:col-span-3'}">
               <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
                 <img src="${featured.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(featured)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                 <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white rounded bg-brand-red">ข่าวล่าสุด • ข่าวทดสอบ</span>
@@ -1529,12 +1531,12 @@
               </button>
             </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
-          const wideDesk = desk.id==='entertainment';
+          const wideDesk = ['entertainment','technology-ai'].includes(desk.id);
           const deskContent = wideDesk
-            ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
+            ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
             : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
           return `
-            <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0">
+            <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0 ${wideDesk?'lg:col-span-2':''}">
               <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
                 <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
                 <button onclick="selectCategoryFilter('${desk.id}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
