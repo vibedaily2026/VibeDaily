@@ -1902,10 +1902,9 @@
       }
 
       function openArticleModal(id) {
-        const articleUrl = new URL(window.location.href);
-        articleUrl.search = '';
-        articleUrl.searchParams.set('article', String(id));
-        articleUrl.searchParams.set('lang', appState.lang || 'th');
+        const lang = appState.lang || 'th';
+        const articleUrl = new URL('/n/' + encodeURIComponent(String(id)), window.location.origin);
+        articleUrl.searchParams.set('lang', lang);
         window.open(articleUrl.toString(), '_blank');
       }
 
@@ -2322,9 +2321,14 @@
         const dateEl = document.getElementById('current-date-display');
         if (dateEl) {
           const now = new Date();
-          dateEl.textContent = now.toLocaleDateString('th-TH', {
+          const date = now.toLocaleDateString('th-TH', {
             weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Bangkok'
           });
+          const time = now.toLocaleTimeString('th-TH', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false, timeZone: 'Asia/Bangkok'
+          });
+          dateEl.textContent = date + ' • ' + time + ' น.';
         }
       }
 
@@ -2362,6 +2366,10 @@
         const requestedLang = new URLSearchParams(window.location.search).get('lang');
         if (requestedLang === 'en' || requestedLang === 'th') appState.lang = requestedLang;
         updateDateAndCounter();
+        if (!window.__vibeDateClockStarted) {
+          window.__vibeDateClockStarted = true;
+          window.setInterval(updateDateAndCounter, 1000);
+        }
         refreshVisitorStats();
         const [remoteArticles,remoteVideos] = await Promise.all([
           fetchArticlesFromSupabase().catch(error=>{console.error(error);return null;}),
