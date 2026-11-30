@@ -252,10 +252,12 @@
       </div>
 
       <div id="category-desks-container" class="space-y-10"></div>
-      <div class="rounded-xl border border-stone-200 bg-white px-4 py-5 text-center space-y-1">
-        <div class="text-[10px] font-bold tracking-[.2em] text-stone-400">ADS</div>
-        <div class="font-bold text-stone-700">พื้นที่โฆษณาแนะนำ • 970×120 px</div>
-        <p class="text-xs text-stone-500">เปิดรับสปอนเซอร์และแบนเนอร์ประชาสัมพันธ์องค์กร — รองรับทั้งภาพนิ่งและลิงก์แคมเปญ</p>
+      <div id="bottom-sponsored-partner-banner" class="w-full">
+        <a href="mailto:advertise@vibedaily.com?subject=VIBE%20DAILY%20Sponsored%20Partner" class="w-full min-h-[120px] rounded-2xl overflow-hidden relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:px-8 text-white shadow-lg border border-white/20 bg-gradient-to-r from-fuchsia-700 via-violet-700 to-orange-500 hover:brightness-105 transition">
+          <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-amber-300/25 blur-2xl"></div>
+          <div class="relative space-y-2"><span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-black tracking-[.16em]">SPONSORED PARTNER</span><h3 class="text-xl sm:text-2xl font-black">พื้นที่โฆษณาแบนเนอร์เด่นประจำ VIBE DAILY</h3><p class="text-xs sm:text-sm text-white/90">พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY</p></div>
+          <div class="relative shrink-0 text-right"><span class="block text-[10px] font-bold tracking-widest">ADVERTISEMENT</span><span class="inline-block mt-2 rounded-full bg-white text-violet-800 px-4 py-2 text-xs font-extrabold">ร่วมเป็นพาร์ตเนอร์ ↗</span></div>
+        </a>
       </div>
 
 
@@ -1455,6 +1457,7 @@
           { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
           { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
         ];
+        const sponsoredPartnerMarkup = (placement='sidebar') => `<a href="mailto:advertise@vibedaily.com?subject=VIBE%20DAILY%20Sponsored%20Partner" class="${placement==='bottom'?'w-full min-h-[120px]':'w-full max-w-[300px] min-h-[250px]'} rounded-2xl overflow-hidden relative flex flex-col justify-between p-5 sm:p-6 text-white shadow-lg border border-white/20 bg-gradient-to-br from-fuchsia-700 via-violet-700 to-orange-500 hover:brightness-105 transition"><div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-amber-300/25 blur-2xl"></div><div class="relative flex items-center justify-between gap-2 text-[10px] sm:text-xs font-black tracking-[.16em]"><span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur">SPONSORED PARTNER</span><span class="text-white/90">${placement==='bottom'?'VIBE DAILY PARTNER':'300 × 250'}</span></div><div class="relative py-4"><h4 class="text-xl sm:text-2xl font-black leading-tight">พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์</h4><p class="text-xs sm:text-sm text-white/90 mt-2 leading-relaxed">พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY</p></div><div class="relative flex items-center justify-between gap-2 text-[10px] font-bold"><span class="tracking-widest">ADVERTISEMENT</span><span class="rounded-full bg-white text-violet-800 px-3 py-1.5">ร่วมเป็นพาร์ตเนอร์ ↗</span></div></a>`;
         const videoMarkupCrime = () => `<div class="rounded-2xl bg-brand-navy text-white p-4 sm:p-5 space-y-3"><div class="flex items-center justify-between gap-2"><div><h4 class="font-extrabold">วิดีโอข่าว</h4><p class="text-[10px] text-gray-400">YOUTUBE & VIBE DAILY VIDEO</p></div><a href="https://youtube.com/@vibedailyofficial" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-red-300">ช่อง YouTube ↗</a></div><div id="crime-video-player" class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center text-xs text-gray-400">ยังไม่มีวิดีโอข่าว</div><h5 id="crime-video-title" class="text-xs font-bold text-white">วิดีโอข่าวล่าสุด</h5><div id="crime-videos-grid" class="space-y-2 max-h-56 overflow-y-auto"></div></div>`;
         const renderDesk = (desk) => {
           const articles = appState.articles
@@ -1498,10 +1501,12 @@
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
           const wideDesk = ['entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id);
           const deskContent = desk.id === 'crime'
-            ? `<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:col-span-5"><div class="min-w-0 space-y-3">${featuredCard}${secondaryCards || archiveSection ? `<div class="flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}</div><aside class="min-w-0">${videoMarkupCrime()}</aside></div>`
-            : wideDesk
-              ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
-              : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
+            ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:col-span-5 items-start"><div class="lg:col-span-2 min-w-0 space-y-4">${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${secondaryCards}</div>${archiveSection}` : ''}</div><aside class="lg:col-span-1 min-w-0">${videoMarkupCrime()}</aside></div>`
+            : desk.id === 'smart-smes'
+              ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:col-span-5 items-start"><div class="lg:col-span-2 min-w-0 space-y-4">${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${secondaryCards}</div>${archiveSection}` : ''}</div><aside class="lg:col-span-1 flex justify-center">${sponsoredPartnerMarkup('smart-smes')}</aside></div>`
+              : wideDesk
+                ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
+                : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
           return `
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0 ${wideDesk?'lg:col-span-2':''}">
               <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
