@@ -2052,7 +2052,7 @@
           await deleteVideoFromSupabase(id);
           if(video.storagePath) { const removed=await supabaseClient.storage.from('site-videos').remove([video.storagePath]); if(removed.error) console.warn('Video file cleanup failed',removed.error); }
           appState.videos=appState.videos.filter(v=>v.id!==id);
-          renderYoutubeSection(); renderCmsVideoManagerList();
+          renderAllCategoryDesks(); renderYoutubeSection(); renderCmsVideoManagerList();
         } catch(error) { console.error('Video delete failed',error); alert('ลบวิดีโอไม่สำเร็จ: '+(error.message||'')); }
       }
 
