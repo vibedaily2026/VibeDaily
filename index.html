@@ -1762,7 +1762,7 @@
             <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition ${['entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id)?'lg:col-span-5':'lg:col-span-3'}">
               <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
                 <img src="${featured.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(featured)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white rounded bg-brand-red">ข่าวล่าสุด • ข่าวทดสอบ</span>
+                <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white rounded bg-brand-red">${appState.lang === 'th' ? desk.title : desk.en}</span>
               </div>
               <div class="p-4 sm:p-5 space-y-2">
                 <h4 class="text-lg sm:text-xl font-extrabold text-stone-950 line-clamp-3 group-hover:text-red-700 transition leading-snug">${getArticleTitle(featured)}</h4>
