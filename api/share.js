@@ -1,7 +1,6 @@
 const SUPABASE_URL = 'https://makucgxxyxbtylafurqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_-qlJAjihOczElqJOPf_jqg_iE8RQTES';
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
-const SITE_URL = 'https://vibedaily.vercel.app';
 
 function escapeHtml(value) {
   return String(value || '').replace(/[&<>"']/g, (char) => ({
@@ -54,8 +53,9 @@ module.exports = async function handler(req, res) {
     const image = /^https:\/\//i.test(article.cover_image_url || '')
       ? article.cover_image_url
       : FALLBACK_IMAGE;
-    const canonical = SITE_URL + '/n/' + encodeURIComponent(String(article.share_code || article.id));
-    const readerUrl = SITE_URL + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang;
+    const siteUrl = 'https://' + String(req.headers.host || 'vibedaily.vercel.app').replace(/[^a-zA-Z0-9.:-]/g, '');
+    const canonical = siteUrl + '/n/' + encodeURIComponent(String(article.share_code || article.id));
+    const readerUrl = siteUrl + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang;
     const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + escapeHtml(title) + ' | VIBE DAILY</title>' +
