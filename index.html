@@ -1844,7 +1844,7 @@
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0 ${wideDesk?'lg:col-span-2':''}">
               <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
                 <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
-                <span class="text-[10px] font-semibold text-stone-400 shrink-0">${appState.lang==='th'?'ข่าวทั้งหมดในหมวด':'CATEGORY NEWS'}</span>
+                
               </div>
               <div class="${wideDesk?'flex flex-col gap-3':'grid grid-cols-1 lg:grid-cols-5 gap-3'}">${articles.length ? deskContent : empty}</div>
             </section>`;
