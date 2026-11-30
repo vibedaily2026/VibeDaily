@@ -52,7 +52,7 @@
       .article-body figure iframe,.article-body figure video { display:block; width:100%; aspect-ratio:16/9; min-height:220px; border:0; border-radius:.75rem; background:#000; }
       .article-body figure video { height:auto; }
       .article-body figcaption { color: #6b7280; text-align: center; font-size: .9em; margin-top: .5em; }
-      .article-body .article-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin: 1.5em 0; }
+      .article-body a { color:#B91C1C; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; } .article-body a:hover { color:#991B1B; }\n      .article-body .article-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin: 1.5em 0; }
       .article-body .article-gallery figure { min-width: 0; margin: 0; }
       .article-body .article-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
       @media (max-width: 560px) { .article-body .article-gallery { grid-template-columns: 1fr; gap: .85rem; } }
@@ -425,6 +425,7 @@
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','h2')" class="px-3 py-1.5 text-xs font-bold bg-white border rounded">หัวข้อ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','insertUnorderedList')" class="px-3 py-1.5 text-xs bg-white border rounded">• รายการ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','insertOrderedList')" class="px-3 py-1.5 text-xs bg-white border rounded">1. รายการ</button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="openArticleLinkPrompt('cms-content-th')" class="px-3 py-1.5 text-xs font-bold text-white bg-blue-700 rounded">🔗 แทรกลิงก์</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-content-th','cms-content-image-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-navy rounded">📷 แทรกรูปภาพ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="openArticleVideoPrompt('cms-content-th')" class="px-3 py-1.5 text-xs font-bold text-white bg-red-700 rounded">▶ แทรก YouTube</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="openArticleVideoPicker('cms-content-th','cms-content-video-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-slate-700 rounded">🎬 อัปโหลดวิดีโอ</button>
@@ -758,7 +759,18 @@
       function plainTextToArticleHtml(value) {
         const text=String(value || '').replace(/\r\n?/g,'\n').trim();
         if(!text) return '';
-        return text.split(/\n\s*\n/).map((p)=>'<p>'+p.split('\n').map(escapeArticleText).join('<br>')+'</p>').join('');
+        const linkify=(line)=>line.split(/(https?:\/\/[^\s<]+)/gi).map((part)=>{
+          if(!/^https?:\/\//i.test(part)) return escapeArticleText(part);
+          const match=part.match(/^(.*?)([.,!?;:)]*)$/);
+          const rawUrl=match ? match[1] : part, suffix=match ? match[2] : '';
+          try {
+            const url=new URL(rawUrl);
+            if(!['http:','https:'].includes(url.protocol)) return escapeArticleText(part);
+            const safe=escapeArticleText(url.href);
+            return '<a href="'+safe+'" target="_blank" rel="noopener noreferrer">'+escapeArticleText(rawUrl)+'</a>'+escapeArticleText(suffix);
+          } catch(_) { return escapeArticleText(part); }
+        }).join('');
+        return text.split(/\n\s*\n/).map((p)=>'<p>'+p.split('\n').map(linkify).join('<br>')+'</p>').join('');
       }
       function sanitizeArticleHtml(value) {
         const doc=new DOMParser().parseFromString(String(value || ''),'text/html');
@@ -799,7 +811,7 @@
             el.setAttribute('preload','metadata');
           } else if(tag==='A') {
             const href=node.getAttribute('href') || '';
-            if(/^https:\/\//i.test(href)) { el.setAttribute('href',href); el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); }
+            try { const url=new URL(href); if(['http:','https:'].includes(url.protocol)) { el.setAttribute('href',url.href); el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); } } catch(_) {}
           }
           [...node.childNodes].forEach((n)=>el.appendChild(clean(n)));
           return el;
@@ -852,6 +864,25 @@
           }
         } catch(_) { id=raw; }
         return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
+      }
+      function openArticleLinkPrompt(editorId) {
+        saveArticleEditorSelection(editorId);
+        const input=prompt('วาง URL เว็บไซต์ (https:// หรือ http://):','https://');
+        if(input===null) return;
+        let url;
+        try { url=new URL(input.trim().includes('://')?input.trim():'https://'+input.trim()); }
+        catch(_) { alert('กรุณาระบุ URL เว็บไซต์ให้ถูกต้อง'); return; }
+        if(!['http:','https:'].includes(url.protocol) || !url.hostname.includes('.')) { alert('รองรับเฉพาะลิงก์เว็บไซต์ http:// หรือ https://'); return; }
+        const editor=document.getElementById(editorId), selection=window.getSelection();
+        editor?.focus();
+        if(savedArticleEditorRange && selection) { selection.removeAllRanges(); selection.addRange(savedArticleEditorRange); }
+        const selected=selection && selection.rangeCount && editor?.contains(selection.anchorNode) && !selection.getRangeAt(0).collapsed;
+        if(selected) document.execCommand('createLink',false,url.href);
+        else {
+          const label=prompt('ข้อความที่ต้องการให้ผู้อ่านกด (เว้นว่างเพื่อใช้ URL):',url.href) || url.href;
+          insertArticleHtmlAtCursor(editorId,'<a href="'+escapeArticleText(url.href)+'" target="_blank" rel="noopener noreferrer">'+escapeArticleText(label)+'</a>');
+        }
+        savedArticleEditorRange=null;
       }
       function openArticleVideoPrompt(editorId) {
         saveArticleEditorSelection(editorId);
