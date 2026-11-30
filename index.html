@@ -2199,6 +2199,8 @@
       }
 
       async function initApp() {
+        const requestedLang = new URLSearchParams(window.location.search).get('lang');
+        if (requestedLang === 'en' || requestedLang === 'th') appState.lang = requestedLang;
         updateDateAndCounter();
         refreshVisitorStats();
         const initialArticles = buildInitialArticles();
