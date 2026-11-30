@@ -1392,6 +1392,7 @@
         renderTicker();
         renderHeroAndSpecials();
         renderAllCategoryDesks();
+        renderCategoryArchivePageFromUrl();
         renderYoutubeSection();
         renderFooterLinks();
         if (appState.searchQuery) handleSearchInput(appState.searchQuery);
@@ -1533,16 +1534,76 @@
         }
       }
 
-      function toggleCategoryArchive(categoryId,button) {
-        const archive=document.getElementById('desk-archive-'+categoryId);
-        if(!archive || !button) return;
-        const expanded=button.getAttribute('aria-expanded')==='true';
-        archive.classList.toggle('hidden',expanded);
-        archive.classList.toggle('flex',!expanded);
-        button.setAttribute('aria-expanded',String(!expanded));
-        button.textContent=appState.lang==='th'
-          ? (expanded ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archive.children.length+' ข่าว)' : 'ซ่อนข่าวก่อนหน้า')
-          : (expanded ? 'Read all previous stories ('+archive.children.length+')' : 'Hide previous stories');
+      function renderCategoryArchivePageFromUrl() {
+        const params=new URLSearchParams(window.location.search);
+        const categoryId=params.get('archive');
+        if(!categoryId) {
+          const existing=document.getElementById('category-archive-page');
+          if(existing) existing.remove();
+          document.getElementById('category-ad-banner')?.classList.remove('hidden');
+          document.querySelector('main')?.classList.remove('hidden');
+          document.querySelector('footer')?.classList.remove('hidden');
+          return;
+        }
+        const desks={
+          'economy-finance':['เศรษฐกิจ-การเงิน','ECONOMY & FINANCE',['economy']],
+          'world':['ต่างประเทศ','WORLD',['world']],
+          'technology-ai':['วิทย์-เทคโน','SCIENCE & TECHNOLOGY',['tech','technology']],
+          'environment':['สิ่งแวดล้อม','ENVIRONMENT',['environment']],
+          'education':['การศึกษา','EDUCATION',[]],
+          'energy-transport':['พลังงาน-ขนส่ง','ENERGY & TRANSPORT',[]],
+          'automotive':['ยานยนต์','AUTOMOTIVE',[]],
+          'society-quality':['สังคม-คุณภาพชีวิต','SOCIETY & QUALITY OF LIFE',[]],
+          'crime':['อาชญากรรม','CRIME',['crime']],
+          'business':['ข่าวธุรกิจ','BUSINESS',[]],
+          'health':['สุขภาพ','HEALTH',[]],
+          'smart-smes':['ผู้ประกอบการ / Smart SMEs','SMART SMEs',[]],
+          'public-relations':['ประชาสัมพันธ์','PUBLIC RELATIONS',[]],
+          'agriculture':['เกษตรยุคใหม่','SMART AGRICULTURE',[]],
+          'work':['การทำงาน','WORK',[]],
+          'life-tips':['เคล็ดลับชีวิต','LIFE TIPS',[]],
+          'entertainment':['บันเทิง','ENTERTAINMENT',['entertainment']],
+          'travel':['ท่องเที่ยว','TRAVEL',[]],
+          'sports':['กีฬา','SPORTS',['sports']]
+        };
+        const desk=desks[categoryId];
+        if(!desk) { window.location.replace('./'); return; }
+        document.getElementById('category-ad-banner')?.classList.add('hidden');
+        document.querySelector('main')?.classList.add('hidden');
+        document.querySelector('footer')?.classList.add('hidden');
+        let page=document.getElementById('category-archive-page');
+        if(!page) {
+          page=document.createElement('main');
+          page.id='category-archive-page';
+          page.className='max-w-7xl mx-auto px-4 py-8 sm:py-10 min-h-[60vh]';
+          document.getElementById('category-ad-banner')?.insertAdjacentElement('afterend',page);
+        }
+        const articles=appState.articles.filter(a=>getArticleCategoryIds(a).some(id=>id!=='politics'&&(id===categoryId||desk[2].includes(id)))).sort((a,b)=>new Date(b.publishedAt||b.time||0)-new Date(a.publishedAt||a.time||0));
+        const archived=articles.slice(4);
+        const pageSize=12;
+        const totalPages=Math.max(1,Math.ceil(archived.length/pageSize));
+        const currentPage=Math.min(totalPages,Math.max(1,Number.parseInt(params.get('page')||'1',10)||1));
+        const pageItems=archived.slice((currentPage-1)*pageSize,currentPage*pageSize);
+        const title=appState.lang==='th'?desk[0]:desk[1];
+        const cards=pageItems.map((art,index)=>`
+          <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
+            <img src="${art.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(art)}" class="w-full h-40 sm:h-48 object-cover bg-stone-100" />
+            <div class="p-4 flex-1 flex flex-col gap-2">
+              <span class="text-[10px] font-bold text-stone-400">${appState.lang==='th'?'ข่าวก่อนหน้า':'ARCHIVE'} • ${(currentPage-1)*pageSize+index+1}</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-stone-900 line-clamp-3 group-hover:text-brand-red">${getArticleTitle(art)}</h2>
+              <p class="text-xs text-stone-600 line-clamp-3">${getArticleSummary(art)}</p>
+              <span class="mt-auto pt-2 text-[10px] text-stone-400">${art.time||''}</span>
+            </div>
+          </article>`).join('');
+        const pagination=Array.from({length:totalPages},(_,i)=>i+1).map(n=>`<a href="?archive=${encodeURIComponent(categoryId)}&page=${n}" class="px-3 py-2 rounded-lg border text-xs font-bold ${n===currentPage?'bg-brand-red text-white border-brand-red':'bg-white text-stone-700 border-stone-200 hover:border-brand-red'}">${n}</a>`).join('');
+        page.innerHTML=`
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-stone-900 pb-4 mb-6">
+            <div><a href="./" class="text-xs font-bold text-brand-red hover:underline">← ${appState.lang==='th'?'กลับหน้าแรก':'Back to homepage'}</a><p class="text-[10px] uppercase tracking-[.18em] text-stone-400 mt-3">${desk[1]}</p><h1 class="text-2xl sm:text-3xl font-extrabold text-stone-950 mt-1">${appState.lang==='th'?'ข่าวก่อนหน้าทั้งหมด':'Previous Stories'}: ${title}</h1><p class="text-xs text-stone-500 mt-2">${appState.lang==='th'?'ข่าวที่อยู่นอกเหนือจาก 4 ข่าวหลักในหน้าแรก':'Stories beyond the 4 lead stories on the homepage'} • ${archived.length} ${appState.lang==='th'?'ข่าว':'stories'}</p></div>
+            <a href="./" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-bold hover:bg-brand-red">${appState.lang==='th'?'หน้าแรก VIBE DAILY':'VIBE DAILY Home'}</a>
+          </div>
+          ${pageItems.length?`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${cards}</div>`:`<div class="bg-white rounded-xl border border-stone-200 p-8 text-center text-sm text-stone-500">${appState.lang==='th'?'หมวดนี้ยังไม่มีข่าวก่อนหน้าจาก 4 ข่าวหลัก':'There are no archived stories in this category yet.'}</div>`}
+          ${totalPages>1?`<nav aria-label="Archive pagination" class="flex flex-wrap justify-center gap-2 mt-8">${currentPage>1?`<a href="?archive=${encodeURIComponent(categoryId)}&page=${currentPage-1}" class="px-3 py-2 rounded-lg border border-stone-200 bg-white text-xs font-bold">← ${appState.lang==='th'?'ก่อนหน้า':'Previous'}</a>`:''}${pagination}${currentPage<totalPages?`<a href="?archive=${encodeURIComponent(categoryId)}&page=${currentPage+1}" class="px-3 py-2 rounded-lg border border-stone-200 bg-white text-xs font-bold">${appState.lang==='th'?'ถัดไป':'Next'} →</a>`:''}</nav>`:''}
+        `;
       }
 
       function renderAllCategoryDesks() {
@@ -1613,10 +1674,9 @@
           const archiveCards = archived.map((art,index)=>renderPreviousCard(art,index+4)).join('');
           const archiveSection = archived.length ? `
             <div class="space-y-2">
-              <div id="desk-archive-${desk.id}" class="hidden flex-col gap-2">${archiveCards}</div>
-              <button type="button" onclick="toggleCategoryArchive('${desk.id}',this)" aria-expanded="false" class="w-full rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-2 text-xs font-bold text-brand-red transition">
-                ${appState.lang==='th' ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archived.length+' ข่าว)' : 'Read all previous stories ('+archived.length+')'}
-              </button>
+              <a href="?archive=${encodeURIComponent(desk.id)}" class="block w-full text-center rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-2.5 text-xs font-bold text-brand-red transition">
+                ${appState.lang==='th' ? 'อ่านข่าวก่อนหน้าทั้งหมด ('+archived.length+' ข่าว) →' : 'Read all previous stories ('+archived.length+') →'}
+              </a>
             </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
           const wideDesk = ['crime','smart-smes','automotive','energy-transport','society-quality','entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id);
@@ -2068,6 +2128,7 @@
         renderTopNav();
         renderHeroAndSpecials();
         renderAllCategoryDesks();
+        renderCategoryArchivePageFromUrl();
         renderYoutubeSection();
         renderFooterLinks();
         if (appState.popupConfig.enabled) setTimeout(showWelcomePopupNow, 1200);
