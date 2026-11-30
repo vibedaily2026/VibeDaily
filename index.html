@@ -1787,14 +1787,14 @@
           return;
         }
         listEl.innerHTML = appState.articles.map((art) => {
-          const categoryBadges=getArticleCategoryIds(art).map(id=>getCategoryObj(id)).map(cat=>`${categoryBadges}`).join('');
+          const categoryBadges=getArticleCategoryIds(art).map(id=>getCategoryObj(id)).map(cat=>'<span class="px-1.5 py-0.5 text-[10px] font-bold text-white rounded '+cat.color+'">'+cat.th+'</span>').join('');
           return `
             <div class="p-3 flex items-center justify-between gap-3 hover:bg-gray-50">
               <div class="flex items-center gap-3 min-w-0 flex-1">
                 <img src="${art.image}" onerror="handleImageFallback(this)" alt="" class="w-12 h-10 rounded-lg object-cover shrink-0 bg-gray-100" />
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 text-[10px] font-bold text-white rounded ${cat.color}">${cat.th}</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${categoryBadges}
                     <span class="text-[11px] text-gray-400">${art.time}</span>
                   </div>
                   <p class="text-xs sm:text-sm font-bold text-brand-navy truncate">${art.titleTh}</p>
