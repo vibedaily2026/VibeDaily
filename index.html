@@ -1906,12 +1906,22 @@
         document.getElementById('search-results-section').classList.add('hidden');
       }
 
+      // One canonical, short URL for every article entry point and share action.
+      function getArticleShareUrl(article) {
+        const code = String(article?.shareCode || '').trim();
+        if (!code) return '';
+        return new URL('/n/' + encodeURIComponent(code), window.location.origin).toString();
+      }
+
       function openArticleModal(id) {
         const article = appState.articles.find((item) => String(item.id) === String(id));
-        const code = article && article.shareCode ? article.shareCode : String(id);
-        const articleUrl = new URL('/n/' + encodeURIComponent(code), window.location.origin);
-        articleUrl.searchParams.set('lang', appState.lang || 'th');
-        window.open(articleUrl.toString(), '_blank');
+        if (!article) return;
+        const articleUrl = getArticleShareUrl(article);
+        if (!articleUrl) {
+          alert(commentText('ข่าวนี้ยังไม่มีรหัสลิงก์สำหรับแชร์','This article does not have a share code yet.'));
+          return;
+        }
+        window.open(articleUrl, '_blank', 'noopener');
       }
 
       let activeCommentArticleId = null;
@@ -1968,7 +1978,8 @@
       async function reportArticleComment(id){const reason=prompt(commentText('เหตุผลที่รายงาน','Report reason'),commentText('เนื้อหาไม่เหมาะสม','Inappropriate'));if(!reason)return;const {error}=await supabaseClient.from('article_comment_reports').insert({comment_id:id,reporter_id:activeCommentUser.id,reason:reason.slice(0,80)});if(error)alert(error.message);else alert(commentText('ส่งรายงานแล้ว','Report submitted'));}
       async function shareCurrentArticle(){
         const article=appState.articles.find(a=>a.id===activeCommentArticleId);if(!article)return;
-        const url=location.origin+'/n/'+encodeURIComponent(article.shareCode||article.id)+'?lang='+(appState.lang||'th');
+        const url=getArticleShareUrl(article);
+        if(!url){alert(commentText('ข่าวนี้ยังไม่มีรหัสลิงก์สำหรับแชร์','This article does not have a share code yet.'));return;}
         try{if(navigator.share)await navigator.share({title:getArticleTitle(article),text:article.summaryTh||'',url});else{await navigator.clipboard.writeText(url);alert(commentText('คัดลอกลิงก์สั้นแล้ว','Short link copied'));}}
         catch(err){if(err.name!=='AbortError')prompt(commentText('คัดลอกลิงก์นี้','Copy this link'),url);}
       }
@@ -1979,7 +1990,7 @@
         const article = appState.articles.find((item) => String(item.id) === String(articleId));
         const shareCode = params.get('share');
         if (article && shareCode) {
-          const shortUrl = '/n/' + encodeURIComponent(shareCode) + '?lang=' + (appState.lang || 'th');
+          const shortUrl = '/n/' + encodeURIComponent(shareCode);
           if (window.location.pathname !== '/n/' + encodeURIComponent(shareCode)) {
             window.history.replaceState({}, '', shortUrl);
           }
