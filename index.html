@@ -49,6 +49,8 @@
       .article-body blockquote { border-left: 4px solid #D61F26; padding: .6em 1em; margin: 1.2em 0; background: #f8f9fa; }
       .article-body figure { margin: 1.5em auto; max-width: 100%; }
       .article-body figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: .75rem; }
+      .article-body figure iframe,.article-body figure video { display:block; width:100%; aspect-ratio:16/9; min-height:220px; border:0; border-radius:.75rem; background:#000; }
+      .article-body figure video { height:auto; }
       .article-body figcaption { color: #6b7280; text-align: center; font-size: .9em; margin-top: .5em; }
       .article-body .article-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin: 1.5em 0; }
       .article-body .article-gallery figure { min-width: 0; margin: 0; }
@@ -424,12 +426,15 @@
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','insertUnorderedList')" class="px-3 py-1.5 text-xs bg-white border rounded">• รายการ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-content-th','insertOrderedList')" class="px-3 py-1.5 text-xs bg-white border rounded">1. รายการ</button>
                 <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-content-th','cms-content-image-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-navy rounded">📷 แทรกรูปภาพ</button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="openArticleVideoPrompt('cms-content-th')" class="px-3 py-1.5 text-xs font-bold text-white bg-red-700 rounded">▶ แทรก YouTube</button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="openArticleVideoPicker('cms-content-th','cms-content-video-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-slate-700 rounded">🎬 อัปโหลดวิดีโอ</button>
+                <input id="cms-content-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleArticleInlineVideoUpload(event,'cms-content-th')" />
                 <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-content-th','cms-content-gallery-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-gold rounded">▦ แทรกแกลเลอรี่</button>
                 <input id="cms-content-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleArticleInlineImageUpload(event,'cms-content-th')" />
                 <input id="cms-content-gallery-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" onchange="handleArticleGalleryUpload(event,'cms-content-th')" />
               </div>
               <div id="cms-content-th" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="เริ่มเขียนเนื้อหาข่าว แบ่งย่อหน้าและแทรกรูปภาพในตำแหน่งที่ต้องการ..." class="min-h-[260px] max-h-[650px] overflow-y-auto p-4 border border-gray-300 rounded-b-xl bg-white text-sm leading-8 focus:outline-none focus:border-brand-red article-body"></div>
-              <p class="text-[11px] text-gray-500">คลิกตำแหน่งที่ต้องการแทรกภาพหรือแกลเลอรี่ก่อนเลือกไฟล์ รองรับ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB ต่อภาพ (แกลเลอรี่ 2–12 ภาพ)</p>
+              <p class="text-[11px] text-gray-500">คลิกตำแหน่งในเนื้อหาก่อนแทรกสื่อ รองรับภาพ JPG, PNG, WebP, GIF (ไม่เกิน 8 MB/ภาพ), YouTube URL และไฟล์วิดีโอ MP4, WebM หรือ MOV (ไม่เกิน 500 MB)</p>
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="closeCmsModal()" class="px-4 py-2 text-sm font-bold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200">ยกเลิก</button>
@@ -490,6 +495,9 @@
                   <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-edit-content-th','insertUnorderedList')" class="px-3 py-1.5 text-xs border rounded">• รายการ</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('cms-edit-content-th','insertOrderedList')" class="px-3 py-1.5 text-xs border rounded">1. รายการ</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-edit-content-th','cms-edit-content-image-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-navy rounded">📷 แทรกรูปภาพ</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="openArticleVideoPrompt('cms-edit-content-th')" class="px-3 py-1.5 text-xs font-bold text-white bg-red-700 rounded">▶ แทรก YouTube</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="openArticleVideoPicker('cms-edit-content-th','cms-edit-content-video-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-slate-700 rounded">🎬 อัปโหลดวิดีโอ</button>
+                  <input id="cms-edit-content-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleArticleInlineVideoUpload(event,'cms-edit-content-th')" />
                   <button type="button" onmousedown="event.preventDefault()" onclick="openArticleImagePicker('cms-edit-content-th','cms-edit-content-gallery-file')" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-gold rounded">▦ แทรกแกลเลอรี่</button>
                   <input id="cms-edit-content-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleArticleInlineImageUpload(event,'cms-edit-content-th')" />
                   <input id="cms-edit-content-gallery-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" onchange="handleArticleGalleryUpload(event,'cms-edit-content-th')" />
@@ -732,7 +740,7 @@
       }
       function sanitizeArticleHtml(value) {
         const doc=new DOMParser().parseFromString(String(value || ''),'text/html');
-        const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','FIGURE','FIGCAPTION','IMG','A','DIV']);
+        const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','FIGURE','FIGCAPTION','IMG','A','DIV','IFRAME','VIDEO']);
         function clean(node) {
           if(node.nodeType===Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
           if(node.nodeType!==Node.ELEMENT_NODE) return document.createDocumentFragment();
@@ -744,6 +752,29 @@
             const src=node.getAttribute('src') || '';
             if(!/^https:\/\//i.test(src)) return document.createTextNode('');
             el.setAttribute('src',src); el.setAttribute('alt',node.getAttribute('alt') || ''); el.setAttribute('loading','lazy');
+          } else if(tag==='IFRAME') {
+            const src=node.getAttribute('src') || '';
+            let valid=false;
+            try {
+              const url=new URL(src);
+              valid=['www.youtube-nocookie.com','www.youtube.com'].includes(url.hostname) && /^\/embed\/[A-Za-z0-9_-]{11}$/.test(url.pathname);
+            } catch(_) {}
+            if(!valid) return document.createTextNode('');
+            el.setAttribute('src',src);
+            el.setAttribute('title',node.getAttribute('title') || 'วิดีโอประกอบข่าว');
+            el.setAttribute('loading','lazy');
+            el.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+            el.setAttribute('allowfullscreen','');
+            el.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+          } else if(tag==='VIDEO') {
+            const src=node.getAttribute('src') || '';
+            let valid=false;
+            try { const url=new URL(src); valid=url.protocol==='https:' && url.hostname==='makucgxxyxbtylafurqb.supabase.co'; } catch(_) {}
+            if(!valid) return document.createTextNode('');
+            el.setAttribute('src',src);
+            el.setAttribute('controls','');
+            el.setAttribute('playsinline','');
+            el.setAttribute('preload','metadata');
           } else if(tag==='A') {
             const href=node.getAttribute('href') || '';
             if(/^https:\/\//i.test(href)) { el.setAttribute('href',href); el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); }
@@ -782,6 +813,53 @@
       function openArticleImagePicker(editorId,inputId) {
         saveArticleEditorSelection(editorId);
         document.getElementById(inputId)?.click();
+      }
+      function extractYouTubeVideoId(value) {
+        const raw=String(value || '').trim();
+        let id='';
+        try {
+          const url=new URL(raw.includes('://')?raw:'https://www.youtube.com/watch?v='+raw);
+          const host=url.hostname.toLowerCase().replace(/^www\./,'');
+          if(host==='youtu.be') id=url.pathname.split('/').filter(Boolean)[0] || '';
+          else if(['youtube.com','m.youtube.com','music.youtube.com'].includes(host)) {
+            id=url.searchParams.get('v') || '';
+            if(!id) {
+              const parts=url.pathname.split('/').filter(Boolean);
+              if(['embed','shorts','live'].includes(parts[0])) id=parts[1] || '';
+            }
+          }
+        } catch(_) { id=raw; }
+        return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
+      }
+      function openArticleVideoPrompt(editorId) {
+        saveArticleEditorSelection(editorId);
+        const value=prompt('วางลิงก์ YouTube หรือ Video ID:','https://www.youtube.com/watch?v=');
+        if(value===null) return;
+        const id=extractYouTubeVideoId(value);
+        if(!id) { alert('กรุณาวางลิงก์ YouTube ที่ถูกต้อง'); return; }
+        const caption=prompt('คำบรรยายวิดีโอ (ไม่บังคับ):','') || 'วิดีโอประกอบข่าว';
+        insertArticleHtmlAtCursor(editorId,'<figure><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="'+escapeArticleText(caption)+'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><figcaption>'+escapeArticleText(caption)+'</figcaption></figure><p><br></p>');
+      }
+      function openArticleVideoPicker(editorId,inputId) {
+        saveArticleEditorSelection(editorId);
+        document.getElementById(inputId)?.click();
+      }
+      async function handleArticleInlineVideoUpload(event,editorId) {
+        const file=event.target.files && event.target.files[0]; event.target.value=''; if(!file) return;
+        if(!cmsSession?.user?.id) { alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลดวิดีโอ'); return; }
+        const allowed={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+        if(!allowed[file.type] || file.size>500*1024*1024) { alert('รองรับไฟล์ MP4, WebM หรือ MOV ขนาดไม่เกิน 500 MB'); return; }
+        try {
+          const path='article-videos/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+allowed[file.type];
+          const {error}=await supabaseClient.storage.from('site-videos').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+          if(error) throw error;
+          const url=supabaseClient.storage.from('site-videos').getPublicUrl(path).data.publicUrl;
+          const caption=prompt('คำบรรยายวิดีโอ (ไม่บังคับ):',file.name) || '';
+          insertArticleHtmlAtCursor(editorId,'<figure><video controls playsinline preload="metadata" src="'+escapeArticleText(url)+'"></video><figcaption>'+escapeArticleText(caption)+'</figcaption></figure><p><br></p>');
+        } catch(error) {
+          console.error('Inline article video upload failed',error);
+          alert('อัปโหลดวิดีโอไม่สำเร็จ กรุณาตรวจสอบสิทธิ์พื้นที่จัดเก็บและลองใหม่');
+        }
       }
       function insertArticleHtmlAtCursor(editorId,html) {
         const el=document.getElementById(editorId), sel=window.getSelection(); if(!el) return;
