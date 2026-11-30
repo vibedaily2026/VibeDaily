@@ -6,7 +6,7 @@
     <title>VIBE DAILY — สำนักข่าวออนไลน์ ก้าวทันทุกกระแสโลก</title>
     <meta
       name="description"
-      content="VIBE DAILY สำนักข่าวออนไลน์ 2 ภาษา ไทย - อังกฤษ รายงานข่าวสด เศรษฐกิจ การเมือง ต่างประเทศ กีฬา บันเทิง เทคโนโลยี ยานยนต์ และไลฟ์สไตล์"
+      content="VIBE DAILY สำนักข่าวออนไลน์ 2 ภาษา ไทย - อังกฤษ รายงานข่าวสด เศรษฐกิจ ต่างประเทศ วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม กีฬา บันเทิง และไลฟ์สไตล์"
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -203,7 +203,15 @@
       </nav>
     </header>
 
-
+    <section id="category-ad-banner" class="bg-stone-100 border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 py-3">
+        <div class="min-h-[90px] rounded-xl border border-dashed border-stone-300 bg-white flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 px-4 py-4 text-center">
+          <span class="text-[10px] font-extrabold tracking-[.2em] text-stone-400">ADVERTISEMENT</span>
+          <div><div class="font-bold text-stone-700">พื้นที่โฆษณาแบนเนอร์ VIBE DAILY</div><p class="text-xs text-stone-500">รองรับแบนเนอร์ประชาสัมพันธ์และแคมเปญผู้สนับสนุน</p></div>
+          <span class="text-[10px] text-stone-400">970 × 90 px</span>
+        </div>
+      </div>
+    </section>
 
     <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-10">
       <section id="search-results-section" class="hidden space-y-4">
@@ -214,9 +222,9 @@
         <div id="search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
       </section>
 
-      <section id="hero-news-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div id="lead-story-container" class="lg:col-span-8"></div>
-        <aside class="lg:col-span-4 flex flex-col gap-4">
+      <section id="hero-news-section" class="flex flex-col gap-6 items-stretch">
+        <div id="lead-story-container" class="w-full"></div>
+        <aside class="w-full grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="flex items-center justify-between border-b-2 border-brand-navy pb-1.5">
             <h2 class="text-base sm:text-lg font-extrabold text-brand-navy flex items-center gap-2">
               <span class="w-2.5 h-2.5 bg-brand-red rounded-xs"></span>
@@ -664,7 +672,7 @@
           .order('published_at',{ascending:false,nullsFirst:false})
           .order('created_at',{ascending:false});
         if (error) throw new Error('โหลดข่าวจากฐานข้อมูลไม่สำเร็จ: '+error.message);
-        return (data || []).map((r) => ({
+        return (data || []).filter((r)=>r.categories?.slug !== 'politics').map((r) => ({
           id:String(r.id), isPersisted:true, categoryId:r.categories?.slug || 'general',
           titleTh:r.title_th || '', titleEn:r.title_en || r.title_th || '',
           summaryTh:r.excerpt_th || '', summaryEn:r.excerpt_en || r.excerpt_th || '',
@@ -1027,10 +1035,11 @@
       }
 
       const CATEGORIES = [
-        { id:'politics', th:'การเมือง', en:'Politics', color:'bg-blue-700' },
         { id:'economy-finance', th:'เศรษฐกิจ-การเงิน', en:'Economy & Finance', color:'bg-emerald-700' },
         { id:'world', th:'ต่างประเทศ', en:'World', color:'bg-indigo-600' },
-        { id:'technology-ai', th:'เทคโนโลยี-AI', en:'Technology & AI', color:'bg-cyan-700' },
+        { id:'technology-ai', th:'วิทย์-เทคโน', en:'SCIENCE & TECHNOLOGY', color:'bg-cyan-700' },
+        { id:'environment', th:'สิ่งแวดล้อม', en:'Environment', color:'bg-green-700' },
+        { id:'crime', th:'อาชญากรรม', en:'Crime', color:'bg-zinc-800' },
         { id:'energy-transport', th:'พลังงาน-ขนส่ง', en:'Energy & Transport', color:'bg-slate-700' },
         { id:'society-quality', th:'สังคม-คุณภาพชีวิต', en:'Society & Quality of Life', color:'bg-teal-700' },
         { id:'education', th:'การศึกษา', en:'Education', color:'bg-violet-700' },
@@ -1223,9 +1232,9 @@
           midImg: ''
         },
         popupConfig: {
-          enabled: false,
+          enabled: true,
           title: 'ยินดีต้อนรับสู่ VIBE DAILY',
-          desc: 'เกาะติดทุกข่าวด่วน บทวิเคราะห์เศรษฐกิจ การเมือง และเทคโนโลยีสดใหม่ตลอด 24 ชั่วโมง',
+          desc: 'เกาะติดข่าวล่าสุด วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม และทุกเรื่องสำคัญตลอด 24 ชั่วโมง',
           img: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=900&q=80'
         }
       };
@@ -1456,10 +1465,11 @@
         const container = document.getElementById('category-desks-container');
         if (!container) return;
         const desks = [
-          { id:'politics', title:'การเมือง', en:'POLITICS', source:['politics'], group:'CORE DESKS' },
           { id:'economy-finance', title:'เศรษฐกิจ-การเงิน', en:'ECONOMY & FINANCE', source:['economy'], group:'CORE DESKS' },
           { id:'world', title:'ต่างประเทศ', en:'WORLD', source:['world'], group:'CORE DESKS' },
-          { id:'technology-ai', title:'เทคโนโลยี-AI', en:'TECHNOLOGY & AI', source:['tech'], group:'CORE DESKS' },
+          { id:'technology-ai', title:'วิทย์-เทคโน', en:'SCIENCE & TECHNOLOGY', source:['tech','technology'], group:'CORE DESKS' },
+          { id:'environment', title:'สิ่งแวดล้อม', en:'ENVIRONMENT', source:['environment'], group:'CORE DESKS' },
+          { id:'crime', title:'อาชญากรรม', en:'CRIME', source:['crime'], group:'CORE DESKS' },
           { id:'energy-transport', title:'พลังงาน-ขนส่ง', en:'ENERGY & TRANSPORT', source:[], group:'CORE DESKS' },
           { id:'society-quality', title:'สังคม-คุณภาพชีวิต', en:'SOCIETY & QUALITY OF LIFE', source:[], group:'CORE DESKS' },
           { id:'education', title:'การศึกษา', en:'EDUCATION', source:[], group:'CORE DESKS' },
@@ -1474,20 +1484,20 @@
           { id:'sports', title:'กีฬา', en:'SPORTS', source:['sports'], group:'VARIETY' }
         ];
         const groups = [
-          { id:'core', title:'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน', en:'CORE DESKS', subtitle:'อัปเดตข่าวการเมือง เศรษฐกิจ ต่างประเทศ เทคโนโลยี-AI พลังงาน และสังคม', desks:desks.filter(d=>d.group==='CORE DESKS') },
+          { id:'core', title:'เกาะติดสถานการณ์ & ข่าวหลักประจำวัน', en:'CORE DESKS', subtitle:'อัปเดตข่าวเศรษฐกิจ ต่างประเทศ วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม พลังงาน และสังคม', desks:desks.filter(d=>d.group==='CORE DESKS') },
           { id:'agriculture', title:'เกษตรยุคใหม่ & นวัตกรรมเกษตรไทย', en:'SMART AGRICULTURE', subtitle:'เกาะติดเทคโนโลยี Smart Farming เกษตรอินทรีย์ ราคาพืชผล และตลาดส่งออกเกษตรมูลค่าสูง', desks:desks.filter(d=>d.group==='AGRICULTURE') },
           { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
           { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
         ];
         const renderDesk = (desk) => {
           const articles = appState.articles
-            .filter(a => a.categoryId === desk.id || desk.source.includes(a.categoryId))
+            .filter(a => a.categoryId !== 'politics' && (a.categoryId === desk.id || desk.source.includes(a.categoryId)))
             .sort((a,b) => new Date(b.publishedAt || b.time || 0) - new Date(a.publishedAt || a.time || 0));
           const featured = articles[0];
           const secondary = articles.slice(1,4);
           const archived = articles.slice(4);
           const featuredCard = featured ? `
-            <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition lg:col-span-3">
+            <article onclick="openArticleModal('${featured.id}')" class="group cursor-pointer bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition ${desk.id==='entertainment'?'lg:col-span-5':'lg:col-span-3'}">
               <div class="relative h-56 sm:h-72 overflow-hidden bg-stone-100">
                 <img src="${featured.image}" onerror="handleImageFallback(this)" alt="${getArticleTitle(featured)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                 <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white rounded bg-brand-red">ข่าวล่าสุด • ข่าวทดสอบ</span>
@@ -1519,13 +1529,17 @@
               </button>
             </div>` : '';
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
+          const wideDesk = desk.id==='entertainment';
+          const deskContent = wideDesk
+            ? `${featuredCard}${secondaryCards || archiveSection ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${secondaryCards}${archiveSection}</div>` : ''}`
+            : `${featuredCard}${secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : ''}`;
           return `
             <section id="desk-${desk.id}" class="space-y-4 scroll-mt-28 min-w-0">
               <div class="flex items-center justify-between border-b-2 border-stone-900 pb-2">
                 <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-6 rounded-sm bg-brand-red shrink-0"></span><div class="min-w-0"><h3 class="text-lg font-extrabold text-stone-950 truncate">${desk.title}</h3><span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${desk.en}</span></div></div>
                 <button onclick="selectCategoryFilter('${desk.id}')" class="text-xs font-bold text-brand-red hover:underline shrink-0">ดูทั้งหมด →</button>
               </div>
-              <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">${articles.length ? featuredCard + (secondaryCards || archiveSection ? `<div class="lg:col-span-2 flex flex-col gap-2">${secondaryCards}${archiveSection}</div>` : '') : empty}</div>
+              <div class="${wideDesk?'flex flex-col gap-3':'grid grid-cols-1 lg:grid-cols-5 gap-3'}">${articles.length ? deskContent : empty}</div>
             </section>`;
         };
         container.innerHTML = groups.map(group=>`
