@@ -586,40 +586,13 @@
           </form>
 
           <form id="cms-form-banner" onsubmit="handleBannerSettingsSubmit(event)" class="hidden space-y-4">
-            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-              <h4 class="text-sm font-extrabold text-brand-navy">1. แบนเนอร์บนสุดของเว็บ (Top Bar Banner)</h4>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700">
-                <input id="cms-topbar-enabled" type="checkbox" class="rounded text-brand-red" />
-                <span>เปิดใช้งาน Top Bar Banner</span>
-              </label>
-              <input id="cms-topbar-text" type="text" placeholder="ข้อความประชาสัมพันธ์บนแถบด้านบน" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <input id="cms-topbar-img" type="url" placeholder="ลิงก์รูปภาพแบนเนอร์ (ไม่บังคับ)" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <label class="block text-xs font-bold text-gray-700">หรืออัปโหลดรูปจากเครื่อง</label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="w-full text-xs" onchange="handleBannerImageUpload(event,'topbar')" /><p class="text-[11px] text-gray-500">JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB</p>
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs leading-relaxed text-blue-900">
+              จัดการแบนเนอร์ทุกตำแหน่งจากที่เดียว เปลี่ยนภาพ ลิงก์ เปิด/ปิด และกำหนดช่วงเวลาได้ โดยตำแหน่งและขนาดบนหน้าเว็บไซต์จะคงเดิม
             </div>
-
-            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-              <h4 class="text-sm font-extrabold text-brand-navy">2. แบนเนอร์กลางหน้าเว็บ (Mid-Page Banner)</h4>
-              <input id="cms-mid-title" type="text" placeholder="หัวข้อแบนเนอร์กลางหน้า" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <input id="cms-mid-sub" type="text" placeholder="คำอธิบายแบนเนอร์กลางหน้า" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <input id="cms-mid-img" type="url" placeholder="ลิงก์รูปภาพประกอบ (ไม่บังคับ)" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <label class="block text-xs font-bold text-gray-700">หรืออัปโหลดรูปจากเครื่อง</label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="w-full text-xs" onchange="handleBannerImageUpload(event,'mid')" /><p class="text-[11px] text-gray-500">JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB</p>
-            </div>
-
-            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-              <h4 class="text-sm font-extrabold text-brand-navy">3. ป๊อปอัพต้อนรับ (Welcome Pop-up)</h4>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700">
-                <input id="cms-popup-enabled" type="checkbox" class="rounded text-brand-red" />
-                <span>เปิดใช้งานป๊อปอัพเมื่อเข้าชมเว็บไซต์</span>
-              </label>
-              <input id="cms-popup-title" type="text" placeholder="หัวข้อป๊อปอัพ" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <input id="cms-popup-desc" type="text" placeholder="ข้อความในป๊อปอัพ" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <input id="cms-popup-img" type="url" placeholder="ลิงก์รูปภาพป๊อปอัพ (ไม่บังคับ)" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl" />
-              <label class="block text-xs font-bold text-gray-700">หรืออัปโหลดรูปจากเครื่อง</label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="w-full text-xs" onchange="handleBannerImageUpload(event,'popup')" /><p class="text-[11px] text-gray-500">JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB</p>
-            </div>
-
+            <div id="cms-banner-slots" class="space-y-4"></div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="showWelcomePopupNow()" class="px-4 py-2 text-xs font-bold text-brand-navy bg-gray-200 rounded-xl hover:bg-gray-300">ทดสอบเปิดป๊อปอัพ</button>
-              <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-brand-red rounded-xl hover:bg-brand-redDark shadow">บันทึกการตั้งค่า</button>
+              <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-brand-red rounded-xl hover:bg-brand-redDark shadow">บันทึกการตั้งค่าแบนเนอร์ทั้งหมด</button>
             </div>
           </form>
 
@@ -647,6 +620,7 @@
           <span class="inline-block px-2.5 py-0.5 bg-brand-red/10 text-brand-red text-xs font-extrabold rounded-full">VIBE DAILY SPECIAL</span>
           <h3 id="welcome-popup-title" class="text-xl font-extrabold text-brand-navy">ยินดีต้อนรับสู่ VIBE DAILY</h3>
           <p id="welcome-popup-desc" class="text-sm text-gray-600 leading-relaxed">เกาะติดทุกข่าวด่วน บทวิเคราะห์เศรษฐกิจ การเมือง และเทคโนโลยีสดใหม่ตลอด 24 ชั่วโมง</p>
+          <a id="welcome-popup-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-block px-5 py-2 bg-brand-red text-white text-sm font-bold rounded-xl">ดูรายละเอียดเพิ่มเติม ↗</a>
           <button onclick="closeWelcomePopup()" class="w-full py-2.5 bg-brand-navy hover:bg-brand-red text-white font-bold text-sm rounded-xl transition">เข้าสู่เว็บไซต์ข่าว</button>
         </div>
       </div>
@@ -1364,6 +1338,18 @@
           midSub: 'อัปเดตเทรนด์ธุรกิจ นวัตกรรม และบทวิเคราะห์เจาะลึกสำหรับผู้นำยุคใหม่ (จัดการแบนเนอร์ได้ในหลังบ้าน CMS)',
           midImg: ''
         },
+        bannerSlots: {
+          category: {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'',startAt:'',endAt:''},
+          topbar: {enabled:false,title:'พื้นที่โฆษณาและประชาสัมพันธ์พิเศษ VIBE DAILY 2026',description:'',image:'',link:'',startAt:'',endAt:''},
+          mid: {enabled:true,title:'พื้นที่ประชาสัมพันธ์และแคมเปญพิเศษ VIBE DAILY 2026',description:'อัปเดตเทรนด์ธุรกิจ นวัตกรรม และบทวิเคราะห์เจาะลึกสำหรับผู้นำยุคใหม่',image:'',link:'',startAt:'',endAt:''},
+          popup: {enabled:true,title:'ยินดีต้อนรับสู่ VIBE DAILY',description:'เกาะติดข่าวล่าสุด วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม และทุกเรื่องสำคัญตลอด 24 ชั่วโมง',image:'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=900&q=80',link:'',startAt:'',endAt:''},
+          crime: {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'',startAt:'',endAt:''},
+          'smart-smes': {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'',startAt:'',endAt:''},
+          automotive: {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'',startAt:'',endAt:''},
+          'energy-transport': {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'',startAt:'',endAt:''},
+          'society-quality': {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'',startAt:'',endAt:''},
+          bottom: {enabled:true,title:'พื้นที่โฆษณาแบนเนอร์เด่นประจำ VIBE DAILY',description:'พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY',image:'',link:'mailto:vibedaily2026@gmail.com?subject=VIBE%20DAILY%20Advertising',startAt:'',endAt:''}
+        },
         socialLinks: {
           facebook:'https://www.facebook.com/vibedaily2026',
           youtube:'https://www.youtube.com/@vibedaily2026',
@@ -1756,7 +1742,7 @@
           { id:'lifestyle', title:'ไลฟ์สไตล์ • การทำงาน & เคล็ดลับชีวิต', en:'LIFESTYLE & WORK', subtitle:'เรื่องราวการทำงานและแนวทางใช้ชีวิตร่วมสมัย', desks:desks.filter(d=>d.group==='LIFESTYLE & WORK') },
           { id:'variety', title:'บันเทิง • ท่องเที่ยว • กีฬา', en:'ENTERTAINMENT • TRAVEL • SPORTS', subtitle:'อัปเดตสีสันวงการบันเทิง เส้นทางท่องเที่ยวทั่วไทย และเกาะติดขอบสนามกีฬา', desks:desks.filter(d=>d.group==='VARIETY') }
         ];
-        const sponsoredPartnerMarkup = (placement='sidebar') => `<a href="mailto:advertise@vibedaily.com?subject=VIBE%20DAILY%20Sponsored%20Partner" class="${placement==='bottom'?'w-full min-h-[120px]':['crime','smart-smes','automotive','energy-transport','society-quality'].includes(placement)?'w-full max-w-none min-h-[190px] h-full':'w-full max-w-[300px] min-h-[250px]'} rounded-2xl overflow-hidden relative flex flex-col justify-between p-5 sm:p-6 text-white shadow-lg border border-white/20 bg-gradient-to-br from-fuchsia-700 via-violet-700 to-orange-500 hover:brightness-105 transition"><div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-amber-300/25 blur-2xl"></div><div class="relative flex items-center justify-between gap-2 text-[10px] sm:text-xs font-black tracking-[.16em]"><span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur">SPONSORED PARTNER</span><span class="text-white/90">${placement==='bottom'?'VIBE DAILY PARTNER':['crime','smart-smes','automotive','energy-transport','society-quality'].includes(placement)?'VIDEO MATCH':'300 × 250'}</span></div><div class="relative py-4"><h4 class="text-xl sm:text-2xl font-black leading-tight">พื้นที่โฆษณาแบนเนอร์เด่นประจำคอลัมน์</h4><p class="text-xs sm:text-sm text-white/90 mt-2 leading-relaxed">พื้นที่ประชาสัมพันธ์แบรนด์ สินค้า และแคมเปญสำหรับผู้อ่าน VIBE DAILY</p></div><div class="relative flex items-center justify-between gap-2 text-[10px] font-bold"><span class="tracking-widest">ADVERTISEMENT</span><span class="rounded-full bg-white text-violet-800 px-3 py-1.5">ร่วมเป็นพาร์ตเนอร์ ↗</span></div></a>`;
+        const sponsoredPartnerMarkup = (placement='sidebar') => renderManagedBanner(placement);
         const videoMarkupCrime = () => `<div class="rounded-2xl bg-brand-navy text-white p-4 sm:p-5 space-y-3 min-h-[190px] h-full flex flex-col"><div><h4 class="font-extrabold">วิดีโอข่าว</h4><p class="text-[10px] text-gray-400">CRIME VIDEO</p></div><div id="crime-video-player" class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center text-xs text-gray-400">ยังไม่มีวิดีโอข่าว</div><h5 id="crime-video-title" class="text-xs font-bold text-white">วิดีโอข่าวอาชญากรรม</h5><p id="crime-video-description" class="text-xs text-gray-300"></p><a id="crime-video-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-bold text-red-300 hover:underline">อ่านเพิ่มเติม ↗</a></div>`;
         const renderDesk = (desk) => {
           const articles = appState.articles
@@ -1992,6 +1978,7 @@
         });
         if (tab === 'manage') renderCmsArticleManagerList();
         if (tab === 'youtube') renderCmsVideoManagerList();
+        if (tab === 'banner') renderCmsBannerManager();
       }
       function renderCmsArticleManagerList() {
         const listEl = document.getElementById('cms-article-manage-list');
@@ -2174,20 +2161,80 @@
         } catch(error) { console.error('Video delete failed',error); alert('ลบวิดีโอไม่สำเร็จ: '+(error.message||'')); }
       }
 
+      const BANNER_SLOT_LABELS = {
+        category:'แบนเนอร์ใต้ส่วนหัวเว็บไซต์ (พื้นที่ 300 × 250)',
+        topbar:'แถบแบนเนอร์ด้านบนสุด',
+        mid:'แบนเนอร์กลางหน้าเว็บไซต์',
+        popup:'ป๊อปอัพต้อนรับ',
+        crime:'แบนเนอร์ด้านข้างหมวดอาชญากรรม',
+        'smart-smes':'แบนเนอร์ด้านข้างหมวด Smart SMEs',
+        automotive:'แบนเนอร์ด้านข้างหมวดยานยนต์',
+        'energy-transport':'แบนเนอร์ด้านข้างหมวดพลังงาน-ขนส่ง',
+        'society-quality':'แบนเนอร์ด้านข้างหมวดสังคม-คุณภาพชีวิต',
+        bottom:'แบนเนอร์ท้ายเว็บไซต์'
+      };
+      function bannerSlotIsActive(slot) {
+        if(!slot || slot.enabled===false) return false;
+        const now=Date.now();
+        const start=slot.startAt ? new Date(slot.startAt+'T00:00:00+07:00').getTime() : 0;
+        const end=slot.endAt ? new Date(slot.endAt+'T23:59:59+07:00').getTime() : Infinity;
+        return now>=start && now<=end;
+      }
+      function renderCmsBannerManager() {
+        const root=document.getElementById('cms-banner-slots'); if(!root) return;
+        root.innerHTML=Object.entries(BANNER_SLOT_LABELS).map(([key,label],index)=>{
+          const slot=appState.bannerSlots[key]||{};
+          const val=(name)=>String(slot[name]||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+          return '<section class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">'+
+            '<div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-sm font-extrabold text-brand-navy">'+(index+1)+'. '+label+'</h4>'+
+            '<label class="inline-flex items-center gap-2 text-xs font-bold"><input id="cms-banner-'+key+'-enabled" type="checkbox" '+(slot.enabled!==false?'checked':'')+' class="rounded text-brand-red"><span>เปิดใช้งาน</span></label></div>'+
+            '<input id="cms-banner-'+key+'-title" type="text" value="'+val('title')+'" placeholder="ข้อความหรือหัวข้อแบนเนอร์" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">'+
+            '<textarea id="cms-banner-'+key+'-description" rows="2" placeholder="คำอธิบาย (ไม่บังคับ)" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">'+val('description')+'</textarea>'+
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="cms-banner-'+key+'-image" type="url" value="'+val('image')+'" placeholder="URL รูปภาพ (หรืออัปโหลดด้านล่าง)" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">'+
+            '<input id="cms-banner-'+key+'-link" type="url" value="'+val('link')+'" placeholder="ลิงก์ปลายทาง https://..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl"></div>'+
+            '<label class="block text-xs font-bold text-gray-700">อัปโหลดรูปภาพจากเครื่อง (JPG, PNG, WebP, GIF ไม่เกิน 8 MB)</label>'+
+            '<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="w-full text-xs" onchange="handleBannerImageUpload(event,\''+key+'\')">'+
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="text-xs text-gray-600">เริ่มแสดงตั้งแต่<input id="cms-banner-'+key+'-start" type="date" value="'+val('startAt')+'" class="block w-full mt-1 px-3 py-2 text-sm border border-gray-300 rounded-xl"></label>'+
+            '<label class="text-xs text-gray-600">สิ้นสุดการแสดง<input id="cms-banner-'+key+'-end" type="date" value="'+val('endAt')+'" class="block w-full mt-1 px-3 py-2 text-sm border border-gray-300 rounded-xl"></label></div>'+
+            '</section>';
+        }).join('');
+      }
       async function handleBannerSettingsSubmit(e) {
         e.preventDefault();
-        appState.banners.topbarEnabled = document.getElementById('cms-topbar-enabled').checked;
-        appState.banners.topbarText = document.getElementById('cms-topbar-text').value.trim();
-        appState.banners.topbarImg = document.getElementById('cms-topbar-img').value.trim();
-        appState.banners.midTitle = document.getElementById('cms-mid-title').value.trim();
-        appState.banners.midSub = document.getElementById('cms-mid-sub').value.trim();
-        appState.banners.midImg = document.getElementById('cms-mid-img').value.trim();
-        appState.popupConfig.enabled = document.getElementById('cms-popup-enabled').checked;
-        appState.popupConfig.title = document.getElementById('cms-popup-title').value.trim();
-        appState.popupConfig.desc = document.getElementById('cms-popup-desc').value.trim();
-        appState.popupConfig.img = document.getElementById('cms-popup-img').value.trim();
+        for(const key of Object.keys(BANNER_SLOT_LABELS)) {
+          const get=(name)=>document.getElementById('cms-banner-'+key+'-'+name);
+          const current=appState.bannerSlots[key]||{};
+          const link=get('link').value.trim();
+          if(link) { try { const u=new URL(link); if(!['http:','https:','mailto:'].includes(u.protocol)) throw new Error(); } catch(_) { alert('ลิงก์ปลายทางของ '+BANNER_SLOT_LABELS[key]+' ไม่ถูกต้อง'); return; } }
+          const start=get('start').value, end=get('end').value;
+          if(start&&end&&start>end) { alert('วันที่เริ่มแสดงต้องไม่อยู่หลังวันสิ้นสุด: '+BANNER_SLOT_LABELS[key]); return; }
+          appState.bannerSlots[key]={...current,enabled:get('enabled').checked,title:get('title').value.trim(),description:get('description').value.trim(),image:get('image').value.trim(),link,startAt:start,endAt:end};
+        }
+        const top=appState.bannerSlots.topbar, mid=appState.bannerSlots.mid, popup=appState.bannerSlots.popup;
+        appState.banners.topbarEnabled=top.enabled; appState.banners.topbarText=top.title; appState.banners.topbarImg=top.image;
+        appState.banners.midTitle=mid.title; appState.banners.midSub=mid.description; appState.banners.midImg=mid.image;
+        appState.popupConfig.enabled=popup.enabled; appState.popupConfig.title=popup.title; appState.popupConfig.desc=popup.description; appState.popupConfig.img=popup.image;
+        try { await saveHomepagePresentationSettings(); applyBannerAndPopupUI(); closeCmsModal(); alert('บันทึกการตั้งค่าแบนเนอร์ทุกตำแหน่งเรียบร้อยแล้ว'); }
+        catch(error) { console.error('Banner settings save failed',error); alert('บันทึกการตั้งค่าแบนเนอร์ไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบสิทธิ์ CMS')); }
+      }
 
-        try{await saveHomepagePresentationSettings();applyBannerAndPopupUI();closeCmsModal();}catch(error){console.error('Banner settings save failed',error);alert('บันทึกการตั้งค่าแบนเนอร์ไม่สำเร็จ: '+(error.message||'กรุณาตรวจสอบสิทธิ์ CMS'));}
+      async function handleBannerImageUpload(event,field) {
+        const file=event.target.files&&event.target.files[0]; event.target.value=''; if(!file)return;
+        if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>8*1024*1024){alert('เลือกไฟล์ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB');return;}
+        if(!cmsSession?.user?.id){alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลด');return;}
+        const path='banners/'+field+'/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
+        try {
+          const {error}=await supabaseClient.storage.from('article-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+          if(error)throw error;
+          const url=supabaseClient.storage.from('article-media').getPublicUrl(path).data.publicUrl;
+          appState.bannerSlots[field]=appState.bannerSlots[field]||{};
+          appState.bannerSlots[field].image=url;
+          const input=document.getElementById('cms-banner-'+field+'-image'); if(input)input.value=url;
+          if(field==='topbar')appState.banners.topbarImg=url;
+          if(field==='mid')appState.banners.midImg=url;
+          if(field==='popup')appState.popupConfig.img=url;
+          alert('อัปโหลดรูปภาพแล้ว กด “บันทึกการตั้งค่าแบนเนอร์ทั้งหมด” เพื่อบันทึก');
+        } catch(error){console.error('Banner image upload failed',error);alert('อัปโหลดรูปภาพไม่สำเร็จ: '+(error.message||'กรุณาลองใหม่'));}
       }
 
       async function handleSocialSettingsSubmit(event) {
@@ -2214,37 +2261,56 @@
         if(data?.value && typeof data.value==='object') appState.socialLinks={...appState.socialLinks,...data.value};
       }
 
-      async function saveHomepagePresentationSettings(){const value={banners:appState.banners,popupConfig:appState.popupConfig};const {error}=await supabaseClient.from('site_settings').upsert({key:'homepage_banners',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error)throw error;}
-      async function loadHomepagePresentationSettings(){const {data,error}=await supabaseClient.from('site_settings').select('value').eq('key','homepage_banners').maybeSingle();if(error){console.warn('Homepage presentation settings unavailable',error);return;}if(data?.value){if(data.value.banners)appState.banners={...appState.banners,...data.value.banners};if(data.value.popupConfig)appState.popupConfig={...appState.popupConfig,...data.value.popupConfig};}applyBannerAndPopupUI();}
+      async function saveHomepagePresentationSettings(){const value={banners:appState.banners,popupConfig:appState.popupConfig,bannerSlots:appState.bannerSlots};const {error}=await supabaseClient.from('site_settings').upsert({key:'homepage_banners',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error)throw error;}
+      async function loadHomepagePresentationSettings(){const {data,error}=await supabaseClient.from('site_settings').select('value').eq('key','homepage_banners').maybeSingle();if(error){console.warn('Homepage presentation settings unavailable',error);return;}if(data?.value){if(data.value.banners)appState.banners={...appState.banners,...data.value.banners};if(data.value.popupConfig)appState.popupConfig={...appState.popupConfig,...data.value.popupConfig};if(data.value.bannerSlots)appState.bannerSlots={...appState.bannerSlots,...data.value.bannerSlots};else {const b=appState.banners,p=appState.popupConfig;appState.bannerSlots.topbar={...appState.bannerSlots.topbar,enabled:b.topbarEnabled,title:b.topbarText,image:b.topbarImg};appState.bannerSlots.mid={...appState.bannerSlots.mid,title:b.midTitle,description:b.midSub,image:b.midImg};appState.bannerSlots.popup={...appState.bannerSlots.popup,enabled:p.enabled,title:p.title,description:p.desc,image:p.img};}}applyBannerAndPopupUI();}
       async function handleBannerImageUpload(event,field){const file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>8*1024*1024){alert('เลือกไฟล์ JPG, PNG, WebP หรือ GIF ขนาดไม่เกิน 8 MB');return;}if(!cmsSession?.user?.id){alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลด');return;}const inputId=field==='topbar'?'cms-topbar-img':field==='mid'?'cms-mid-img':'cms-popup-img';const path='banners/'+field+'/'+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();try{const {error}=await supabaseClient.storage.from('article-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;const url=supabaseClient.storage.from('article-media').getPublicUrl(path).data.publicUrl;document.getElementById(inputId).value=url;if(field==='topbar')appState.banners.topbarImg=url;if(field==='mid')appState.banners.midImg=url;if(field==='popup')appState.popupConfig.img=url;alert('อัปโหลดรูปภาพแล้ว กด “บันทึกการตั้งค่า” เพื่อเผยแพร่');}catch(error){console.error('Banner image upload failed',error);alert('อัปโหลดรูปภาพไม่สำเร็จ: '+(error.message||'กรุณาลองใหม่'));}}
 
+      function safeBannerUrl(value) { try { const u=new URL(value); return ['https:','http:','mailto:'].includes(u.protocol)?u.href:'#'; } catch(_) { return '#'; } }
+      function renderManagedBanner(key,placement='sidebar') {
+        const slot=appState.bannerSlots[key]||{};
+        if(!bannerSlotIsActive(slot)) return '';
+        const href=safeBannerUrl(slot.link||'mailto:vibedaily2026@gmail.com?subject=VIBE%20DAILY%20Advertising');
+        const image=slot.image&&/^https?:\/\//i.test(slot.image)?'<img src="'+escapeArticleText(slot.image)+'" alt="'+escapeArticleText(slot.title||'VIBE DAILY advertisement')+'" class="w-full h-full object-cover rounded-xl">':'';
+        const side=['crime','smart-smes','automotive','energy-transport','society-quality'].includes(key);
+        const bottom=key==='bottom';
+        const classes=bottom?'w-full min-h-[120px]':side?'w-full max-w-none min-h-[190px] h-full':'w-full max-w-[300px] min-h-[250px]';
+        return '<a href="'+href+'" '+(href.startsWith('http')?'target="_blank" rel="noopener noreferrer"':'')+' class="'+classes+' rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 sm:p-5 text-white shadow-lg border border-white/20 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 hover:brightness-110 transition">'+
+          (image?'<div class="absolute inset-0">'+image+'<div class="absolute inset-0 bg-black/45"></div></div>':'')+
+          '<div class="relative flex items-center justify-between gap-2 text-[10px] font-black tracking-widest"><span class="px-2.5 py-1 rounded-full bg-white/20">SPONSORED PARTNER</span><span>'+ (side?'ADVERTISEMENT':bottom?'VIBE DAILY PARTNER':'300 × 250')+'</span></div>'+
+          '<div class="relative py-3"><h4 class="text-lg sm:text-xl font-extrabold leading-tight">'+escapeArticleText(slot.title||'พื้นที่โฆษณา VIBE DAILY')+'</h4><p class="text-xs sm:text-sm text-white/90 mt-2 leading-relaxed">'+escapeArticleText(slot.description||'พื้นที่ประชาสัมพันธ์สำหรับผู้อ่าน VIBE DAILY')+'</p></div>'+
+          '<div class="relative text-[10px] font-bold tracking-widest">ADVERTISEMENT • ดูรายละเอียด ↗</div></a>';
+      }
       function applyBannerAndPopupUI() {
-        const topBox = document.getElementById('topbar-banner-container');
-        const topImg = document.getElementById('topbar-banner-img');
-        document.getElementById('topbar-banner-text').textContent = appState.banners.topbarText;
-        if (appState.banners.topbarImg) {
-          topImg.src = appState.banners.topbarImg;
-          topImg.classList.remove('hidden');
-        } else {
-          topImg.classList.add('hidden');
-        }
-        topBox.classList.toggle('hidden', !appState.banners.topbarEnabled);
-
-        document.getElementById('midpage-banner-title').textContent = appState.banners.midTitle;
-        document.getElementById('midpage-banner-subtitle').textContent = appState.banners.midSub;
-        const midImg = document.getElementById('midpage-banner-img');
-        if (appState.banners.midImg) {
-          midImg.src = appState.banners.midImg;
-          midImg.classList.remove('hidden');
-        } else {
-          midImg.classList.add('hidden');
-        }
+        const top=appState.bannerSlots.topbar||{};
+        const topBox=document.getElementById('topbar-banner-container');
+        const topImg=document.getElementById('topbar-banner-img');
+        const topText=document.getElementById('topbar-banner-text');
+        const topLink=document.getElementById('topbar-banner-link');
+        if(topText)topText.textContent=top.title||appState.banners.topbarText;
+        if(topLink)topLink.href=safeBannerUrl(top.link||'#category-desks-container');
+        if(topImg&&top.image){topImg.src=top.image;topImg.classList.remove('hidden');}else if(topImg)topImg.classList.add('hidden');
+        if(topBox)topBox.classList.toggle('hidden',!bannerSlotIsActive(top));
+        const mid=appState.bannerSlots.mid||{};
+        const midTitle=document.getElementById('midpage-banner-title'),midSub=document.getElementById('midpage-banner-subtitle'),midImg=document.getElementById('midpage-banner-img'),midLink=document.getElementById('midpage-banner-link');
+        if(midTitle)midTitle.textContent=mid.title||appState.banners.midTitle;
+        if(midSub)midSub.textContent=mid.description||appState.banners.midSub;
+        if(midLink){midLink.href=safeBannerUrl(mid.link||'#category-desks-container');midLink.classList.toggle('hidden',!bannerSlotIsActive(mid));}
+        if(midImg&&mid.image){midImg.src=mid.image;midImg.classList.remove('hidden');}else if(midImg)midImg.classList.add('hidden');
+        const category=document.getElementById('category-ad-banner');
+        if(category){const grid=category.querySelector('.grid');const slotEl=grid?.children?.[0];if(slotEl){slotEl.classList.toggle('hidden',!bannerSlotIsActive(appState.bannerSlots.category));slotEl.innerHTML=renderManagedBanner('category');}}
+        const bottom=document.getElementById('bottom-sponsored-partner-banner');
+        if(bottom){bottom.classList.toggle('hidden',!bannerSlotIsActive(appState.bannerSlots.bottom));bottom.innerHTML=renderManagedBanner('bottom');}
+        const popup=appState.bannerSlots.popup||{};
+        appState.popupConfig={enabled:bannerSlotIsActive(popup),title:popup.title||appState.popupConfig.title,desc:popup.description||appState.popupConfig.desc,img:popup.image||appState.popupConfig.img};
+        const cms=document.getElementById('cms-banner-slots'); if(cms)renderCmsBannerManager();
       }
 
       function showWelcomePopupNow() {
         document.getElementById('welcome-popup-title').textContent = appState.popupConfig.title;
         document.getElementById('welcome-popup-desc').textContent = appState.popupConfig.desc;
         if (appState.popupConfig.img) document.getElementById('welcome-popup-img').src = appState.popupConfig.img;
+        const slot=appState.bannerSlots.popup||{},link=document.getElementById('welcome-popup-link');
+        if(link){link.href=safeBannerUrl(slot.link||'#');link.classList.toggle('hidden',!slot.link);}
         document.getElementById('welcome-popup-modal').classList.remove('hidden');
       }
 
