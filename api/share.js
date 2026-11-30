@@ -61,8 +61,9 @@ module.exports = async function handler(req, res) {
     const siteUrl = 'https://' + String(req.headers.host || 'vibedaily.vercel.app').replace(/[^a-zA-Z0-9.:-]/g, '');
     const shareCode = String(article.share_code || article.id);
     // Serve the cover from this site's own origin for consistent social crawler access.
+    // Version the share image URL so LINE and other crawlers can refresh previously cached thumbnails.
     const image = article.cover_image_url
-      ? siteUrl + '/api/og-image?id=' + encodeURIComponent(shareCode)
+      ? siteUrl + '/api/og-image?id=' + encodeURIComponent(shareCode) + '&v=2'
       : FALLBACK_IMAGE;
     const canonical = siteUrl + '/n/' + encodeURIComponent(shareCode);
     const readerUrl = siteUrl + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang + '&share=' + encodeURIComponent(String(article.share_code || article.id));
@@ -77,6 +78,9 @@ module.exports = async function handler(req, res) {
       '<meta property="og:description" content="' + escapeHtml(description) + '">' +
       '<meta property="og:image" content="' + escapeHtml(image) + '">' +
       '<meta property="og:image:secure_url" content="' + escapeHtml(image) + '">' +
+      '<meta property="og:image:type" content="image/jpeg">' +
+      '<meta property="og:image:width" content="1200">' +
+      '<meta property="og:image:height" content="630">' +
       '<meta property="og:image:alt" content="' + escapeHtml(title) + '">' +
       '<meta property="og:url" content="' + escapeHtml(canonical) + '">' +
       '<meta name="twitter:card" content="summary_large_image">' +
