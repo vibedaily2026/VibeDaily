@@ -61,8 +61,9 @@ module.exports = async function handler(req, res) {
     const siteUrl = 'https://' + String(req.headers.host || 'vibedaily.vercel.app').replace(/[^a-zA-Z0-9.:-]/g, '');
     const shareCode = String(article.share_code || article.id);
     // Serve the cover from this site's own origin for consistent social crawler access.
+    // Version the share image URL so LINE and other crawlers can refresh previously cached thumbnails.
     const image = article.cover_image_url
-      ? siteUrl + '/api/og-image?id=' + encodeURIComponent(shareCode)
+      ? siteUrl + '/api/og-image?id=' + encodeURIComponent(shareCode) + '&v=2'
       : FALLBACK_IMAGE;
     const canonical = siteUrl + '/n/' + encodeURIComponent(shareCode);
     const readerUrl = siteUrl + '/?article=' + encodeURIComponent(String(article.id)) + '&lang=' + lang + '&share=' + encodeURIComponent(String(article.share_code || article.id));
