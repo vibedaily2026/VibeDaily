@@ -392,7 +392,7 @@
             <div id="article-comments-list" class="space-y-3"><p class="text-sm text-gray-500">กำลังโหลดความคิดเห็น...</p></div>
             <div id="article-comment-auth" class="rounded-xl bg-stone-50 border border-gray-200 p-4 space-y-3"></div>
           </div>
-          <section id="article-related-news" class="hidden pt-6 border-t border-gray-200 space-y-4" aria-label="ข่าวแนะนำและข่าวที่เกี่ยวข้อง"></section>
+          <section id="article-related-news" class="hidden pt-6 border-t border-gray-200 space-y-4" aria-label="ข่าวอื่นๆ"></section>
           <div class="pt-4 border-t border-gray-200 flex items-center justify-between">
             <span class="text-xs text-gray-400">VIBE DAILY • Verified Newsroom</span>
             <button onclick="closeArticleModal()" class="px-5 py-2 bg-brand-navy hover:bg-brand-red text-white text-sm font-bold rounded-xl transition" data-i18n="closeBtn">ปิดหน้าต่าง</button>
@@ -826,6 +826,23 @@
           if(node.nodeType!==Node.ELEMENT_NODE) return document.createDocumentFragment();
           const tag=node.tagName;
           if(!allowed.has(tag) || (tag==='DIV' && !node.classList.contains('article-gallery'))) { const f=document.createDocumentFragment(); [...node.childNodes].forEach((n)=>f.appendChild(clean(n))); return f; }
+          // Contenteditable editors commonly create DIV blocks for each
+          // paragraph when Enter is pressed. Preserve those blocks as real
+          // paragraphs instead of unwrapping them and joining all text.
+          if(tag==='DIV' && !node.classList.contains('article-gallery')) {
+            const hasBlockChildren=[...node.childNodes].some(child =>
+              child.nodeType===Node.ELEMENT_NODE &&
+              ['P','H2','H3','UL','OL','BLOCKQUOTE','FIGURE','DIV'].includes(child.tagName)
+            );
+            if(hasBlockChildren) {
+              const fragment=document.createDocumentFragment();
+              [...node.childNodes].forEach(child=>fragment.appendChild(clean(child)));
+              return fragment;
+            }
+            const paragraph=document.createElement('p');
+            [...node.childNodes].forEach(child=>paragraph.appendChild(clean(child)));
+            return paragraph;
+          }
           const el=document.createElement(tag.toLowerCase());
           if(tag==='DIV') { el.className='article-gallery'; }
           if(tag==='IMG') {
@@ -2014,7 +2031,7 @@
           section.innerHTML = '';
           return;
         }
-        const heading = commentText('ข่าวแนะนำ / ข่าวที่เกี่ยวข้อง','Recommended / Related News');
+        const heading = commentText('ข่าวอื่นๆ','Other News');
         section.classList.remove('hidden');
         section.innerHTML = '<div class="flex items-center justify-between gap-3"><h2 class="text-xl font-extrabold text-brand-navy">' + escapeArticleText(heading) + '</h2><span class="text-xs text-gray-400">VIBE DAILY</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
           articles.map(item => {
