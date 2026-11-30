@@ -708,7 +708,7 @@
           const categoryIds=[...new Set((r.article_categories || []).map(link=>link.categories?.slug).filter(Boolean))];
           if(!categoryIds.length && r.categories?.slug) categoryIds.push(r.categories.slug);
           return {
-          id:String(r.id), isPersisted:true, categoryId:r.categories?.slug || categoryIds[0] || 'general', categoryIds,
+          id:String(r.id), slug:r.slug || '', isPersisted:true, categoryId:r.categories?.slug || categoryIds[0] || 'general', categoryIds,
           titleTh:r.title_th || '', titleEn:r.title_en || r.title_th || '',
           summaryTh:r.excerpt_th || '', summaryEn:r.excerpt_en || r.excerpt_th || '',
           contentTh:r.content_th || '', contentEn:r.content_en || r.content_th || '',
@@ -1549,8 +1549,12 @@
       }
 
       function isEligibleDailyLeadArticle(article) {
-        const title = String(article?.titleTh || article?.titleEn || '');
-        const isMarkedTest = String(article?.id || '').startsWith('test-') || /\\[(ข่าวทดสอบ|TEST STORY)\\]/i.test(title);
+        const title = String(article?.titleTh || article?.titleEn || '').trim();
+        const slug = String(article?.slug || '').trim();
+        const isMarkedTest =
+          /^test[-_]/i.test(slug) ||
+          /^test[-_]/i.test(String(article?.id || '')) ||
+          /^\\s*\\[(?:ข่าวทดสอบ|test(?:\\s+story)?)\\]/i.test(title);
         return article?.isPersisted === true && !isMarkedTest && !!article.publishedAt;
       }
 
@@ -1611,7 +1615,7 @@
         `;
         }
 
-        const secondary = appState.articles.filter((article) => String(article.id) !== String(lead?.id)).slice(0, 4);
+        const secondary = todayArticles.filter((article) => String(article.id) !== String(lead?.id)).slice(0, 4);
         secContainer.innerHTML = secondary.map((art) => {
           const cat = getCategoryObj(art.categoryId);
           return `
