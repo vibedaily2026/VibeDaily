@@ -1813,12 +1813,12 @@
             </article>`;
           const secondaryCards = secondary.map(renderPreviousCard).join('');
           const archiveCards = archived.map((art,index)=>renderPreviousCard(art,index+previousCount+1)).join('');
-          const archiveSection = archived.length ? `
+          const archiveSection = `
             <div class="space-y-2">
               <a href="?archive=${encodeURIComponent(desk.id)}" class="block w-full text-center rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-2.5 text-xs font-bold text-brand-red transition">
                 ${appState.lang==='th' ? 'ดูข่าวหมวดนี้ทั้งหมด →' : 'View all stories in this category →'}
               </a>
-            </div>` : '';
+            </div>`;
           const empty = `<div class="rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-6 text-sm text-stone-500 lg:col-span-5">ยังไม่มีข่าวในหมวดนี้</div>`;
           const wideDesk = ['crime','smart-smes','automotive','energy-transport','society-quality','entertainment','technology-ai','business','public-relations','health','agriculture'].includes(desk.id);
           const videoPanelMarkup = (placement) => {
