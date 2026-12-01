@@ -2551,10 +2551,6 @@
         if (appState.popupConfig.enabled) setTimeout(showWelcomePopupNow, 1200);
       }
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
-      else initApp();
-    </script>
-  
       // VIBE DAILY installable web app (PWA)
       let vibeDailyInstallPrompt = null;
       const VIBE_DAILY_HOME = new URL('/', window.location.origin).href;
@@ -2599,5 +2595,11 @@
       }
       document.addEventListener('DOMContentLoaded', updateVibeDailyInstallButton);
       window.addEventListener('pageshow', updateVibeDailyInstallButton);
+
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+      else initApp();
+    </script>
+  
 \n  </body>
 </html>
