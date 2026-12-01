@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VIBE DAILY — ข่าววันนี้ เพื่อโลกวันพรุ่งนี้ | Today's News. Tomorrow's World.</title>
+    <meta name="theme-color" content="#07152f" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/vibe-daily.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/vibe-daily.svg" />
     <meta
       name="description"
       content="VIBE DAILY สำนักข่าวออนไลน์ 2 ภาษา ไทย - อังกฤษ รายงานข่าวสด เศรษฐกิจ ต่างประเทศ วิทยาศาสตร์และเทคโนโลยี สิ่งแวดล้อม อาชญากรรม กีฬา บันเทิง และไลฟ์สไตล์"
@@ -160,6 +164,10 @@
             <button id="btn-lang-th" onclick="setLanguage('th')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold transition bg-brand-red text-white">ไทย</button>
             <button id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold transition text-gray-300 hover:text-white">EN</button>
           </div>
+          <button id="install-app-button" type="button" onclick="installVibeDailyApp()" class="inline-flex items-center gap-1.5 bg-white text-brand-navy hover:bg-amber-100 px-2.5 py-1 rounded-md font-bold transition border border-white/30 whitespace-nowrap" aria-label="Install VIBE DAILY">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
+            <span id="install-app-button-label">ติดตั้ง VIBE DAILY</span>
+          </button>
           <button onclick="openCmsModal()" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-brand-red text-white px-2.5 py-1 rounded-md font-semibold transition border border-white/15">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -2543,8 +2551,56 @@
         if (appState.popupConfig.enabled) setTimeout(showWelcomePopupNow, 1200);
       }
 
+      // VIBE DAILY installable web app (PWA)
+      let vibeDailyInstallPrompt = null;
+      const VIBE_DAILY_HOME = new URL('/', window.location.origin).href;
+      function updateVibeDailyInstallButton() {
+        const button = document.getElementById('install-app-button');
+        const label = document.getElementById('install-app-button-label');
+        if (!button || !label) return;
+        const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (installed) { button.classList.add('hidden'); return; }
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (vibeDailyInstallPrompt || isIOS) {
+          button.classList.remove('hidden');
+          label.textContent = (window.appState && appState.lang === 'en') ? 'Install VIBE DAILY' : 'ติดตั้ง VIBE DAILY';
+        }
+      }
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        vibeDailyInstallPrompt = event;
+        updateVibeDailyInstallButton();
+      });
+      window.addEventListener('appinstalled', () => {
+        vibeDailyInstallPrompt = null;
+        const button = document.getElementById('install-app-button');
+        if (button) button.classList.add('hidden');
+      });
+      async function installVibeDailyApp() {
+        if (vibeDailyInstallPrompt) {
+          vibeDailyInstallPrompt.prompt();
+          await vibeDailyInstallPrompt.userChoice;
+          vibeDailyInstallPrompt = null;
+          updateVibeDailyInstallButton();
+          return;
+        }
+        if (!window.navigator.standalone) {
+          const message = /iphone|ipad|ipod/i.test(navigator.userAgent)
+            ? ((window.appState && appState.lang === 'en') ? 'Open the Share menu in Safari and choose “Add to Home Screen”.' : 'เปิดเมนูแชร์ใน Safari แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”')
+            : ((window.appState && appState.lang === 'en') ? 'If the install prompt does not appear, open your browser menu and choose “Install app” or “Add to Home screen”.' : 'หากไม่มีหน้าต่างติดตั้งขึ้นมา ให้เปิดเมนูเบราว์เซอร์ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มไปยังหน้าจอหลัก”');
+          alert(message);
+        }
+      }
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(error => console.warn('VIBE DAILY offline support unavailable', error)));
+      }
+      document.addEventListener('DOMContentLoaded', updateVibeDailyInstallButton);
+      window.addEventListener('pageshow', updateVibeDailyInstallButton);
+
+
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
       else initApp();
     </script>
-  </body>
+  
+</body>
 </html>

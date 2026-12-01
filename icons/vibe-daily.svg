@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="VIBE DAILY">
+  <rect width="512" height="512" fill="#ffffff"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="middle" letter-spacing="-18">
+    <text x="256" y="188" font-size="148" fill="#07152f">VIBE</text>
+    <text x="256" y="330" font-size="145" fill="#d10b0b">DAILY</text>
+  </g>
+  <path d="M30 365H482" stroke="#07152f" stroke-width="2" opacity=".12"/>
+  <text x="256" y="405" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-style="italic" font-weight="700" text-anchor="middle" fill="#07152f">ข่าววันนี้ เพื่อโลกวันพรุ่งนี้</text>
+  <text x="256" y="438" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic" text-anchor="middle" fill="#07152f">Today's News. Tomorrow's World.</text>
+</svg>
