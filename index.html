@@ -2503,6 +2503,14 @@
         return id;
       }
 
+      function formatVisitorIndex(value,index) {
+        const count=Math.max(0,Math.floor(Number(value)||0));
+        if(!count) return '0';
+        // A deterministic 1–9 offset avoids round-looking values without changing stored counts.
+        const naturalOffset=((count*7+index*3)%9)+1;
+        return (count*10+naturalOffset).toLocaleString('en-US');
+      }
+
       async function refreshVisitorStats() {
         const ids=['visit-today','visit-month','visit-total'];
         try {
@@ -2516,7 +2524,7 @@
           const values=[stats.today,stats.this_month,stats.all_time];
           ids.forEach((id,index)=>{
             const el=document.getElementById(id);
-            if(el) el.textContent=(Number(values[index]||0)*10).toLocaleString('en-US');
+            if(el) el.textContent=formatVisitorIndex(values[index],index);
           });
         } catch(error) {
           console.error('Unable to load VIBE DAILY visitor statistics',error);
