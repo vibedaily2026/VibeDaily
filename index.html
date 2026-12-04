@@ -61,6 +61,14 @@
       .article-body .article-gallery figure { min-width: 0; min-height: 0; margin: 0; overflow: hidden; background: #f5f5f4; }
       .article-body .article-gallery img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
       .article-body .article-gallery figcaption { display: none; }
+      .article-body .article-gallery { display:flex; flex-direction:column; width:100%; gap:.5rem; margin:1.5em 0; overflow:hidden; border-radius:.85rem; }
+      .article-body .article-gallery-row { display:grid; width:100%; grid-auto-rows:clamp(120px,22vw,230px); gap:.5rem; min-width:0; }
+      .article-body .article-gallery-row figure { min-width:0; min-height:0; height:100%; margin:0; overflow:hidden; background:#f5f5f4; }
+      .article-body .article-gallery-row img { width:100%; height:100%; object-fit:cover; }
+      @media(max-width:560px) {
+        .article-body .article-gallery,.article-body .article-gallery-row { gap:.35rem; }
+        .article-body .article-gallery-row { grid-auto-rows:clamp(90px,27vw,150px); }
+      }
       @media (max-width: 560px) {
         .article-body .article-gallery { gap: .35rem; }
         .article-body .article-gallery-row { gap: .35rem; }
@@ -841,28 +849,27 @@
           if(node.nodeType===Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
           if(node.nodeType!==Node.ELEMENT_NODE) return document.createDocumentFragment();
           const tag=node.tagName;
-          if(!allowed.has(tag) || (tag==='DIV' && !node.classList.contains('article-gallery'))) { const f=document.createDocumentFragment(); [...node.childNodes].forEach((n)=>f.appendChild(clean(n))); return f; }
-          // Contenteditable editors commonly create DIV blocks for each
-          // paragraph when Enter is pressed. Preserve those blocks as real
-          // paragraphs instead of unwrapping them and joining all text.
+          if(!allowed.has(tag)) {
+            const fragment=document.createDocumentFragment();
+            [...node.childNodes].forEach(child=>fragment.appendChild(clean(child)));
+            return fragment;
+          }
           if(tag==='DIV' && !node.classList.contains('article-gallery')) {
-            const hasBlockChildren=[...node.childNodes].some(child =>
-              child.nodeType===Node.ELEMENT_NODE &&
-              ['P','H2','H3','UL','OL','BLOCKQUOTE','FIGURE','DIV'].includes(child.tagName)
-            );
-            if(hasBlockChildren) {
-              const fragment=document.createDocumentFragment();
-              [...node.childNodes].forEach(child=>fragment.appendChild(clean(child)));
-              return fragment;
-            }
-            const paragraph=document.createElement('p');
-            [...node.childNodes].forEach(child=>paragraph.appendChild(clean(child)));
-            return paragraph;
+            const fragment=document.createDocumentFragment();
+            [...node.childNodes].forEach(child=>fragment.appendChild(clean(child)));
+            return fragment;
           }
           const el=document.createElement(tag.toLowerCase());
-          if(tag==='DIV') {
+          if(tag==='DIV' && node.classList.contains('article-gallery')) {
             el.className='article-gallery';
-            const figures=[...node.children].filter(child=>child.tagName==='FIGURE');
+            // Flatten previously generated row wrappers so repeated sanitization
+            // during save, edit and article display never drops gallery images.
+            const figures=[...node.children].flatMap(child=>{
+              if(child.tagName==='FIGURE') return [child];
+              if(child.tagName==='DIV' && child.classList.contains('article-gallery-row'))
+                return [...child.children].filter(item=>item.tagName==='FIGURE');
+              return [];
+            });
             if(figures.length) {
               const rowCount=Math.ceil(figures.length/4);
               const baseCount=Math.floor(figures.length/rowCount);
@@ -885,14 +892,13 @@
           if(tag==='IMG') {
             const src=node.getAttribute('src') || '';
             if(!/^https:\/\//i.test(src)) return document.createTextNode('');
-            el.setAttribute('src',src); el.setAttribute('alt',node.getAttribute('alt') || ''); el.setAttribute('loading','lazy');
+            el.setAttribute('src',src);
+            el.setAttribute('alt',node.getAttribute('alt') || '');
+            el.setAttribute('loading','lazy');
           } else if(tag==='IFRAME') {
             const src=node.getAttribute('src') || '';
             let valid=false;
-            try {
-              const url=new URL(src);
-              valid=['www.youtube-nocookie.com','www.youtube.com'].includes(url.hostname) && /^\/embed\/[A-Za-z0-9_-]{11}$/.test(url.pathname);
-            } catch(_) {}
+            try { const url=new URL(src); valid=['www.youtube-nocookie.com','www.youtube.com'].includes(url.hostname) && /^\/embed\/[A-Za-z0-9_-]{11}$/.test(url.pathname); } catch(_) {}
             if(!valid) return document.createTextNode('');
             el.setAttribute('src',src);
             el.setAttribute('title',node.getAttribute('title') || 'วิดีโอประกอบข่าว');
@@ -913,11 +919,11 @@
             const href=node.getAttribute('href') || '';
             try { const url=new URL(href); if(['http:','https:'].includes(url.protocol)) { el.setAttribute('href',url.href); el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); } } catch(_) {}
           }
-          [...node.childNodes].forEach((n)=>el.appendChild(clean(n)));
+          [...node.childNodes].forEach(child=>el.appendChild(clean(child)));
           return el;
         }
         const out=document.createElement('div');
-        [...doc.body.childNodes].forEach((n)=>out.appendChild(clean(n)));
+        [...doc.body.childNodes].forEach(node=>out.appendChild(clean(node)));
         return out.innerHTML;
       }
       function plainTextFromHtml(html) {
