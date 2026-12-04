@@ -1580,10 +1580,22 @@
 
       function selectDailyLeadArticle() {
         const todayKey = getBangkokDateKey(new Date());
-        const candidates = appState.articles.filter((article) =>
-          isEligibleDailyLeadArticle(article) && getBangkokDateKey(article.publishedAt) === todayKey
-        );
+        const eligible = appState.articles.filter(isEligibleDailyLeadArticle);
+        const dateDistance = (dateKey) => {
+          if (!dateKey) return Number.POSITIVE_INFINITY;
+          const [year, month, day] = dateKey.split('-').map(Number);
+          const [todayYear, todayMonth, todayDay] = todayKey.split('-').map(Number);
+          return Math.floor((Date.UTC(todayYear, todayMonth - 1, todayDay) - Date.UTC(year, month - 1, day)) / 86400000);
+        };
+        const today = eligible.filter((article) => getBangkokDateKey(article.publishedAt) === todayKey);
+        const recent = eligible.filter((article) => {
+          const age = dateDistance(getBangkokDateKey(article.publishedAt));
+          return age > 0 && age <= 7;
+        });
+        const archive = eligible.filter((article) => dateDistance(getBangkokDateKey(article.publishedAt)) > 7);
+        const candidates = today.length ? today : recent.length ? recent : archive;
         appState.dailyLeadDateKey = todayKey;
+        appState.dailyLeadSource = today.length ? 'today' : recent.length ? 'recent' : archive.length ? 'archive' : 'empty';
         appState.dailyLeadArticleId = candidates.length
           ? candidates[Math.floor(Math.random() * candidates.length)].id
           : null;
@@ -1600,11 +1612,14 @@
         const todayArticles = eligibleArticles.filter((article) =>
           getBangkokDateKey(article.publishedAt) === todayKey
         );
-        const lead = todayArticles.find((article) => String(article.id) === String(appState.dailyLeadArticleId)) || null;
+        const lead = eligibleArticles.find((article) => String(article.id) === String(appState.dailyLeadArticleId))
+          || eligibleArticles[0]
+          || null;
+        const leadIsFromArchive = !!lead && getBangkokDateKey(lead.publishedAt) !== todayKey;
         if (!lead) {
           leadContainer.innerHTML = `
             <div class="min-h-[260px] sm:min-h-[320px] lg:min-h-[384px] rounded-2xl border border-stone-200 bg-white flex items-center justify-center p-8 text-center">
-              <div><div class="text-3xl mb-3">📰</div><p class="font-bold text-stone-700">${appState.lang === 'th' ? 'วันนี้ยังไม่มีข่าวเผยแพร่สำหรับพื้นที่ข่าวเด่น' : 'No stories have been published for today’s lead slot yet.'}</p><p class="text-sm text-stone-500 mt-2">${appState.lang === 'th' ? 'เมื่อมีการเผยแพร่ข่าวในวันนี้ ระบบจะสุ่มข่าวมาแสดงในส่วนนี้' : 'A randomly selected story published today will appear here.'}</p></div>
+              <div><div class="text-3xl mb-3">📰</div><p class="font-bold text-stone-700">${appState.lang === 'th' ? 'ยังไม่มีข่าวเผยแพร่ในคลังข่าว' : 'No published stories are available yet.'}</p><p class="text-sm text-stone-500 mt-2">${appState.lang === 'th' ? 'เมื่อมีการเผยแพร่ข่าว ข่าวเด่นจะแสดงที่นี่โดยอัตโนมัติ' : 'Featured stories will appear here automatically after publication.'}</p></div>
             </div>`;
         } else {
         const leadCat = getCategoryObj(lead.categoryId);
@@ -1616,6 +1631,7 @@
               <span class="absolute top-4 left-4 px-3 py-1 ${leadCat.color} text-white text-xs font-extrabold rounded-md uppercase tracking-wider shadow">
                 ${appState.lang === 'th' ? leadCat.th : leadCat.en}
               </span>
+              ${leadIsFromArchive ? `<span class="absolute top-4 right-4 px-3 py-1 bg-black/70 text-white text-[10px] sm:text-xs font-bold rounded-md shadow">${appState.lang === 'th' ? 'ข่าวย้อนหลัง' : 'FROM THE ARCHIVE'}</span>` : ''}
               <div class="absolute bottom-4 left-4 right-4 text-white space-y-2">
                 <div class="flex items-center gap-2 text-xs text-gray-300 font-medium">
                   <span>${lead.author}</span>
@@ -1638,13 +1654,11 @@
         `;
         }
 
-        // Fill the four secondary headline slots with today's stories first,
-        // then the newest previously published stories when today's supply is short.
-        const todaySecondary = todayArticles.filter((article) => String(article.id) !== String(lead?.id));
-        const previousSecondary = eligibleArticles.filter((article) =>
-          getBangkokDateKey(article.publishedAt) !== todayKey && String(article.id) !== String(lead?.id)
-        );
-        const secondary = [...todaySecondary, ...previousSecondary].slice(0, 4);
+        // Keep the secondary headline slots populated: newest stories first,
+        // then continue through the published archive when today's supply is short.
+        const secondary = eligibleArticles
+          .filter((article) => String(article.id) !== String(lead?.id))
+          .slice(0, 4);
         secContainer.innerHTML = secondary.map((art) => {
           const cat = getCategoryObj(art.categoryId);
           return `
