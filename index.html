@@ -1054,7 +1054,7 @@
         } catch(error) { console.error('Image upload failed',error); alert('อัปโหลดภาพไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ผู้ดูแลหรือขนาดไฟล์'); }
       }
       async function handleArticleGalleryUpload(event,editorId) {
-        const files=Array.from(event.target.files || []); event.target.value='';
+        const files=Array.from(event.target.files || []).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'})); event.target.value='';
         if(!files.length) return;
         if(!cmsSession) { alert('กรุณาเข้าสู่ระบบ CMS ก่อนอัปโหลดภาพ'); return; }
         if(files.length<2 || files.length>12) { alert('กรุณาเลือกภาพสำหรับแกลเลอรี่ 2–12 ภาพ'); return; }
