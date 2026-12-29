@@ -940,7 +940,38 @@
         }
         const out=document.createElement('div');
         [...doc.body.childNodes].forEach(node=>out.appendChild(clean(node)));
-        return out.innerHTML;
+
+        // Legacy articles often stored paragraph breaks as top-level BR tags.
+        // Convert those separators into real paragraph blocks while preserving
+        // existing block elements (especially figures and galleries).
+        const normalized=document.createDocumentFragment();
+        let paragraph=document.createElement('p');
+        let hasParagraphContent=false;
+        const flushParagraph=()=>{
+          if(hasParagraphContent) normalized.appendChild(paragraph);
+          paragraph=document.createElement('p');
+          hasParagraphContent=false;
+        };
+        const blockTags=new Set(['P','H2','H3','UL','OL','BLOCKQUOTE','FIGURE','DIV','VIDEO']);
+        [...out.childNodes].forEach(node=>{
+          if(node.nodeType===Node.ELEMENT_NODE && node.tagName==='BR') {
+            flushParagraph();
+            return;
+          }
+          if(node.nodeType===Node.ELEMENT_NODE && blockTags.has(node.tagName)) {
+            flushParagraph();
+            normalized.appendChild(node);
+            return;
+          }
+          if(node.nodeType===Node.TEXT_NODE && !String(node.nodeValue || '').trim()) return;
+          paragraph.appendChild(node);
+          if(node.nodeType===Node.TEXT_NODE ? String(node.nodeValue || '').trim() : true)
+            hasParagraphContent=true;
+        });
+        flushParagraph();
+        const result=document.createElement('div');
+        result.appendChild(normalized);
+        return result.innerHTML;
       }
       function plainTextFromHtml(html) {
         const doc=new DOMParser().parseFromString(String(html || ''),'text/html');
