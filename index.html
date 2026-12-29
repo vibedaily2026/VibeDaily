@@ -61,7 +61,8 @@
       html { scroll-behavior: smooth; }
       body { font-family: 'IBM Plex Sans Thai', sans-serif; background-color: #faf9f6; color: #141413; }
       .article-body { font-family: 'Sarabun', 'Noto Sans Thai', sans-serif; overflow-wrap: anywhere; }
-      .article-body p { margin: 0 0 1.15em; white-space: pre-wrap; }
+      .article-body p { display:block; margin: 0 0 1.15em !important; white-space: pre-wrap; }
+      #modal-article-content > p { display:block; margin: 0 0 1.15em !important; white-space: pre-wrap; }
       .article-body div:not(.article-gallery) { margin: 0 0 1.15em; white-space: pre-wrap; }
       .article-body h2 { font-size: 1.45em; font-weight: 800; line-height: 1.35; margin: 1.4em 0 .65em; color: #0B132B; }
       .article-body h3 { font-size: 1.2em; font-weight: 800; line-height: 1.4; margin: 1.2em 0 .55em; color: #0B132B; }
@@ -874,7 +875,7 @@
           }
           // Keep editor-generated DIV blocks: contenteditable commonly uses DIV
           // for each Enter-created paragraph. Flattening them removes paragraph breaks.
-          const el=document.createElement(tag.toLowerCase());
+          const el=document.createElement(tag==='DIV' && !node.classList.contains('article-gallery') ? 'p' : tag.toLowerCase());
           if(tag==='DIV' && node.classList.contains('article-gallery')) {
             el.className='article-gallery';
             // Flatten previously generated row wrappers so repeated sanitization
