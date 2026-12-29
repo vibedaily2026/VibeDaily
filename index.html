@@ -61,8 +61,8 @@
       html { scroll-behavior: smooth; }
       body { font-family: 'IBM Plex Sans Thai', sans-serif; background-color: #faf9f6; color: #141413; }
       .article-body { font-family: 'Sarabun', 'Noto Sans Thai', sans-serif; overflow-wrap: anywhere; }
-      .article-body p { display:block; margin: 0 0 1.15em !important; white-space: pre-wrap; }
-      #modal-article-content > p { display:block; margin: 0 0 1.15em !important; white-space: pre-wrap; }
+      .article-body p { display:block; margin: 0 0 1.35em !important; line-height:1.9; white-space: pre-wrap; }
+      #modal-article-content > p { display:block; margin: 0 0 1.35em !important; line-height:1.9; white-space: pre-wrap; }
       .article-body div:not(.article-gallery) { margin: 0 0 1.15em; white-space: pre-wrap; }
       .article-body h2 { font-size: 1.45em; font-weight: 800; line-height: 1.35; margin: 1.4em 0 .65em; color: #0B132B; }
       .article-body h3 { font-size: 1.2em; font-weight: 800; line-height: 1.4; margin: 1.2em 0 .55em; color: #0B132B; }
@@ -947,23 +947,32 @@
         const normalized=document.createDocumentFragment();
         let paragraph=document.createElement('p');
         let hasParagraphContent=false;
-        const flushParagraph=()=>{
-          if(hasParagraphContent) normalized.appendChild(paragraph);
+        let previousWasBreak=false;
+        const flushParagraph=(preserveEmpty=false)=>{
+          if(hasParagraphContent || preserveEmpty) {
+            if(!hasParagraphContent) paragraph.appendChild(document.createElement('br'));
+            normalized.appendChild(paragraph);
+          }
           paragraph=document.createElement('p');
           hasParagraphContent=false;
         };
         const blockTags=new Set(['P','H2','H3','UL','OL','BLOCKQUOTE','FIGURE','DIV','VIDEO']);
         [...out.childNodes].forEach(node=>{
           if(node.nodeType===Node.ELEMENT_NODE && node.tagName==='BR') {
-            flushParagraph();
+            // A second consecutive BR represents the blank line the editor
+            // inserted between paragraphs. Keep it as an empty paragraph.
+            flushParagraph(previousWasBreak);
+            previousWasBreak=true;
             return;
           }
           if(node.nodeType===Node.ELEMENT_NODE && blockTags.has(node.tagName)) {
             flushParagraph();
+            previousWasBreak=false;
             normalized.appendChild(node);
             return;
           }
           if(node.nodeType===Node.TEXT_NODE && !String(node.nodeValue || '').trim()) return;
+          previousWasBreak=false;
           paragraph.appendChild(node);
           if(node.nodeType===Node.TEXT_NODE ? String(node.nodeValue || '').trim() : true)
             hasParagraphContent=true;
